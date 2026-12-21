@@ -3,8 +3,8 @@
 # min_api: 24
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 60f37a1afe636e32f47bcde513f7e31d02488daf47410a4c450378d0bf1cf4a4
-# pg_map_hash: SHA-256 60f37a1afe636e32f47bcde513f7e31d02488daf47410a4c450378d0bf1cf4a4
+# pg_map_id: 6a2bed791ad839becb32281f2f7f1cdeb8d32fa441cd3d4dfdc3d4ade53ef51e
+# pg_map_hash: SHA-256 6a2bed791ad839becb32281f2f7f1cdeb8d32fa441cd3d4dfdc3d4ade53ef51e
 _COROUTINE.ArtificialStackFrames -> R8$$REMOVED$$CLASS$$0:
 # {"id":"sourceFile","fileName":"CoroutineDebugging.kt"}
 _COROUTINE.ArtificialStackFramesUnsafe -> b6:
@@ -20163,7 +20163,9 @@ androidx.appcompat.widget.AppCompatTextHelper$FontVariationSettingsManager$$Exte
       # {"id":"com.android.tools.r8.synthesized"}
     1:4:void AppCompatTextHelper$FontVariationSettingsManager$$ExternalSyntheticApiModelOutline0.m(android.view.ContentInfo$Builder,android.os.Bundle):0:0 -> j
       # {"id":"com.android.tools.r8.synthesized"}
-    1:5:int AppCompatTextHelper$FontVariationSettingsManager$$ExternalSyntheticApiModelOutline0.m$1(android.view.ContentInfo):0:0 -> k
+    1:5:boolean AppCompatTextHelper$FontVariationSettingsManager$$ExternalSyntheticApiModelOutline0.m(android.app.AlarmManager):0:0 -> k
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:5:int AppCompatTextHelper$FontVariationSettingsManager$$ExternalSyntheticApiModelOutline0.m$1(android.view.ContentInfo):0:0 -> l
       # {"id":"com.android.tools.r8.synthesized"}
 androidx.appcompat.widget.AppCompatTextView -> f5:
 # {"id":"sourceFile","fileName":"AppCompatTextView.java"}
@@ -30219,16 +30221,23 @@ androidx.core.app.NotificationCompat$Builder -> yt:
     108:110:androidx.core.graphics.drawable.IconCompat androidx.core.graphics.drawable.IconCompat.createWithBitmap(android.graphics.Bitmap):269:269 -> d
     108:110:androidx.core.app.NotificationCompat$Builder setLargeIcon(android.graphics.Bitmap):1596 -> d
     111:113:androidx.core.app.NotificationCompat$Builder setLargeIcon(android.graphics.Bitmap):1596:1596 -> d
-    1:4:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2137:2137 -> e
+    1:5:androidx.core.app.NotificationCompat$Builder setSound(android.net.Uri):1629:1629 -> e
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/net/Uri;)V"}
+    6:7:androidx.core.app.NotificationCompat$Builder setSound(android.net.Uri):1630:1630 -> e
+    8:12:androidx.core.app.NotificationCompat$Builder setSound(android.net.Uri):1632:1632 -> e
+    13:17:androidx.core.app.NotificationCompat$Builder setSound(android.net.Uri):1633:1633 -> e
+    18:21:androidx.core.app.NotificationCompat$Builder setSound(android.net.Uri):1635:1635 -> e
+    22:28:androidx.core.app.NotificationCompat$Builder setSound(android.net.Uri):1636:1636 -> e
+    1:4:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2137:2137 -> f
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Le4;)V"}
-    5:6:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2138:2138 -> e
-    7:12:void androidx.core.app.NotificationCompat$Style.setBuilder(androidx.core.app.NotificationCompat$Builder):2707:2707 -> e
-    7:12:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2140 -> e
+    5:6:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2138:2138 -> f
+    7:12:void androidx.core.app.NotificationCompat$Style.setBuilder(androidx.core.app.NotificationCompat$Builder):2707:2707 -> f
+    7:12:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2140 -> f
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    13:14:void androidx.core.app.NotificationCompat$Style.setBuilder(androidx.core.app.NotificationCompat$Builder):2708:2708 -> e
-    13:14:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2140 -> e
-    15:18:void androidx.core.app.NotificationCompat$Style.setBuilder(androidx.core.app.NotificationCompat$Builder):2710:2710 -> e
-    15:18:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2140 -> e
+    13:14:void androidx.core.app.NotificationCompat$Style.setBuilder(androidx.core.app.NotificationCompat$Builder):2708:2708 -> f
+    13:14:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2140 -> f
+    15:18:void androidx.core.app.NotificationCompat$Style.setBuilder(androidx.core.app.NotificationCompat$Builder):2710:2710 -> f
+    15:18:androidx.core.app.NotificationCompat$Builder setStyle(androidx.core.app.NotificationCompat$Style):2140 -> f
 androidx.core.app.NotificationCompat$Builder$Api21Impl -> xt:
 # {"id":"sourceFile","fileName":"NotificationCompat.java"}
     1:5:android.media.AudioAttributes build(android.media.AudioAttributes$Builder):2638:2638 -> a
@@ -104390,27 +104399,28 @@ com.loxewyx.profit.HydrationReminderReceiver -> com.loxewyx.profit.HydrationRemi
     204:205:void showReminder(android.content.Context,android.content.SharedPreferences):170 -> onReceive
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
     204:205:void onReceive(android.content.Context,android.content.Intent):99 -> onReceive
-    206:208:void showReminder(android.content.Context,android.content.SharedPreferences):171:171 -> onReceive
-    206:208:void onReceive(android.content.Context,android.content.Intent):99 -> onReceive
-    209:216:void showReminder(android.content.Context,android.content.SharedPreferences):172:172 -> onReceive
-    209:216:void onReceive(android.content.Context,android.content.Intent):99 -> onReceive
-    217:228:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):121:121 -> onReceive
-    217:228:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    229:235:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):122:122 -> onReceive
-    229:235:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    236:243:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):123:123 -> onReceive
-    236:243:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    244:248:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):124:124 -> onReceive
-    244:248:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    249:254:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):125:125 -> onReceive
-    249:254:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    255:261:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):126:126 -> onReceive
-    255:261:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    262:281:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):128:128 -> onReceive
-    262:281:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    282:287:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):129:129 -> onReceive
-    282:287:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
-    288:291:void onReceive(android.content.Context,android.content.Intent):103:103 -> onReceive
+    206:212:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52:52 -> onReceive
+    206:212:void showReminder(android.content.Context,android.content.SharedPreferences):171 -> onReceive
+    206:212:void onReceive(android.content.Context,android.content.Intent):99 -> onReceive
+    213:220:void showReminder(android.content.Context,android.content.SharedPreferences):172:172 -> onReceive
+    213:220:void onReceive(android.content.Context,android.content.Intent):99 -> onReceive
+    221:232:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):121:121 -> onReceive
+    221:232:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    233:239:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):122:122 -> onReceive
+    233:239:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    240:247:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):123:123 -> onReceive
+    240:247:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    248:252:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):124:124 -> onReceive
+    248:252:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    253:258:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):125:125 -> onReceive
+    253:258:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    259:265:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):126:126 -> onReceive
+    259:265:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    266:285:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):128:128 -> onReceive
+    266:285:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    286:291:long millisUntilAllowedTime(java.util.Calendar,android.content.SharedPreferences,long):129:129 -> onReceive
+    286:291:void onReceive(android.content.Context,android.content.Intent):101 -> onReceive
+    292:295:void onReceive(android.content.Context,android.content.Intent):103:103 -> onReceive
 com.loxewyx.profit.MainActivity -> com.loxewyx.profit.MainActivity:
 # {"id":"sourceFile","fileName":"MainActivity.java"}
     com.getcapacitor.Bridge com.getcapacitor.BridgeActivity.bridge -> A
@@ -105185,8 +105195,86 @@ com.loxewyx.profit.ProteinReminderReceiver -> com.loxewyx.profit.ProteinReminder
     188:189:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setContentIntent(android.app.PendingIntent):1522:1522 -> onReceive
     188:189:void onReceive(android.content.Context,android.content.Intent):121 -> onReceive
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    190:192:void onReceive(android.content.Context,android.content.Intent):122:122 -> onReceive
-    193:200:void onReceive(android.content.Context,android.content.Intent):123:123 -> onReceive
+    190:196:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52:52 -> onReceive
+    190:196:void onReceive(android.content.Context,android.content.Intent):122 -> onReceive
+    197:204:void onReceive(android.content.Context,android.content.Intent):123:123 -> onReceive
+com.loxewyx.profit.RestFinishedReceiver -> com.loxewyx.profit.RestFinishedReceiver:
+# {"id":"sourceFile","fileName":"RestFinishedReceiver.java"}
+    int $r8$clinit -> a
+      # {"id":"com.android.tools.r8.synthesized"}
+    1:4:void <init>():23:23 -> <init>
+    1:10:void cancel(android.content.Context):65:65 -> a
+    11:17:android.app.PendingIntent alarmIntent(android.content.Context,java.lang.String):30:30 -> a
+    11:17:void cancel(android.content.Context):67 -> a
+    18:28:android.app.PendingIntent alarmIntent(android.content.Context,java.lang.String):31:31 -> a
+    18:28:void cancel(android.content.Context):67 -> a
+    29:32:android.app.PendingIntent alarmIntent(android.content.Context,java.lang.String):32:32 -> a
+    29:32:void cancel(android.content.Context):67 -> a
+    33:35:void cancel(android.content.Context):68:68 -> a
+    36:38:void cancel(android.content.Context):69:69 -> a
+    39:40:void cancel(android.content.Context):71:71 -> a
+    41:50:void cancel(android.content.Context):72:72 -> a
+    51:54:void cancel(android.content.Context):73:73 -> a
+    3:13:void onReceive(android.content.Context,android.content.Intent):78:78 -> onReceive
+    14:19:void onReceive(android.content.Context,android.content.Intent):79:79 -> onReceive
+    20:27:void onReceive(android.content.Context,android.content.Intent):80:80 -> onReceive
+    28:35:void onReceive(android.content.Context,android.content.Intent):82:82 -> onReceive
+    36:42:void onReceive(android.content.Context,android.content.Intent):83:83 -> onReceive
+    43:47:androidx.core.app.NotificationManagerCompat androidx.core.app.NotificationManagerCompat.from(android.content.Context):216:216 -> onReceive
+    43:47:void onReceive(android.content.Context,android.content.Intent):86 -> onReceive
+    48:49:boolean androidx.core.app.NotificationManagerCompat.areNotificationsEnabled():368:368 -> onReceive
+    48:49:void onReceive(android.content.Context,android.content.Intent):86 -> onReceive
+    50:56:boolean androidx.core.app.NotificationManagerCompat$Api24Impl.areNotificationsEnabled(android.app.NotificationManager):1273:1273 -> onReceive
+    50:56:boolean androidx.core.app.NotificationManagerCompat.areNotificationsEnabled():368 -> onReceive
+    50:56:void onReceive(android.content.Context,android.content.Intent):86 -> onReceive
+    57:58:void onReceive(android.content.Context,android.content.Intent):87:87 -> onReceive
+    59:67:void onReceive(android.content.Context,android.content.Intent):88:88 -> onReceive
+    68:74:void onReceive(android.content.Context,android.content.Intent):91:91 -> onReceive
+    75:90:void onReceive(android.content.Context,android.content.Intent):92:92 -> onReceive
+    91:94:void onReceive(android.content.Context,android.content.Intent):91:91 -> onReceive
+    95:106:void onReceive(android.content.Context,android.content.Intent):94:94 -> onReceive
+    107:111:void onReceive(android.content.Context,android.content.Intent):97:97 -> onReceive
+    112:117:void onReceive(android.content.Context,android.content.Intent):98:98 -> onReceive
+    118:131:void onReceive(android.content.Context,android.content.Intent):103:103 -> onReceive
+    132:134:void onReceive(android.content.Context,android.content.Intent):109:109 -> onReceive
+    135:137:void onReceive(android.content.Context,android.content.Intent):110:110 -> onReceive
+    138:143:void onReceive(android.content.Context,android.content.Intent):111:111 -> onReceive
+    144:147:void onReceive(android.content.Context,android.content.Intent):114:114 -> onReceive
+    148:151:void onReceive(android.content.Context,android.content.Intent):115:115 -> onReceive
+    152:155:void onReceive(android.content.Context,android.content.Intent):116:116 -> onReceive
+    156:158:void onReceive(android.content.Context,android.content.Intent):111:111 -> onReceive
+    159:161:void onReceive(android.content.Context,android.content.Intent):118:118 -> onReceive
+    162:182:void onReceive(android.content.Context,android.content.Intent):121:121 -> onReceive
+    183:186:void onReceive(android.content.Context,android.content.Intent):122:122 -> onReceive
+    187:194:void onReceive(android.content.Context,android.content.Intent):128:128 -> onReceive
+    195:200:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSmallIcon(int):1348:1348 -> onReceive
+    195:200:void onReceive(android.content.Context,android.content.Intent):129 -> onReceive
+    201:204:android.graphics.drawable.Drawable androidx.core.content.ContextCompat$Api21Impl.getDrawable(android.content.Context,int):1061:1061 -> onReceive
+    201:204:android.graphics.drawable.Drawable androidx.core.content.ContextCompat.getDrawable(android.content.Context,int):496 -> onReceive
+    201:204:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.appIcon(android.content.Context):18 -> onReceive
+    201:204:void onReceive(android.content.Context,android.content.Intent):130 -> onReceive
+    205:208:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.appIcon(android.content.Context):19:19 -> onReceive
+    205:208:void onReceive(android.content.Context,android.content.Intent):130 -> onReceive
+    209:211:void onReceive(android.content.Context,android.content.Intent):130:130 -> onReceive
+    212:217:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setContentTitle(java.lang.CharSequence):1394:1394 -> onReceive
+    212:217:void onReceive(android.content.Context,android.content.Intent):131 -> onReceive
+    218:221:void onReceive(android.content.Context,android.content.Intent):131:131 -> onReceive
+    222:227:void onReceive(android.content.Context,android.content.Intent):132:132 -> onReceive
+    228:233:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setContentText(java.lang.CharSequence):1402:1402 -> onReceive
+    228:233:void onReceive(android.content.Context,android.content.Intent):132 -> onReceive
+    234:235:void onReceive(android.content.Context,android.content.Intent):132:132 -> onReceive
+    236:237:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setCategory(java.lang.String):1795:1795 -> onReceive
+    236:237:void onReceive(android.content.Context,android.content.Intent):138 -> onReceive
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    238:241:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setPriority(int):1858:1858 -> onReceive
+    238:241:void onReceive(android.content.Context,android.content.Intent):139 -> onReceive
+    242:244:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setAutoCancel(boolean):1772:1772 -> onReceive
+    242:244:void onReceive(android.content.Context,android.content.Intent):140 -> onReceive
+    245:249:void onReceive(android.content.Context,android.content.Intent):141:141 -> onReceive
+    250:253:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setContentIntent(android.app.PendingIntent):1522:1522 -> onReceive
+    250:253:void onReceive(android.content.Context,android.content.Intent):142 -> onReceive
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    254:261:void onReceive(android.content.Context,android.content.Intent):143:143 -> onReceive
 com.loxewyx.profit.RoutineLinkPlugin -> com.loxewyx.profit.RoutineLinkPlugin:
 # {"id":"sourceFile","fileName":"RoutineLinkPlugin.java"}
     1:4:void <init>():10:10 -> <init>
@@ -105360,39 +105448,43 @@ com.loxewyx.profit.WeighInReminderReceiver -> com.loxewyx.profit.WeighInReminder
     229:230:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setContentIntent(android.app.PendingIntent):1522:1522 -> onReceive
     229:230:void onReceive(android.content.Context,android.content.Intent):129 -> onReceive
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    231:233:void onReceive(android.content.Context,android.content.Intent):130:130 -> onReceive
-    234:241:void onReceive(android.content.Context,android.content.Intent):131:131 -> onReceive
+    231:237:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52:52 -> onReceive
+    231:237:void onReceive(android.content.Context,android.content.Intent):130 -> onReceive
+    238:245:void onReceive(android.content.Context,android.content.Intent):131:131 -> onReceive
 com.loxewyx.profit.WorkoutNotificationPlugin -> com.loxewyx.profit.WorkoutNotificationPlugin:
 # {"id":"sourceFile","fileName":"WorkoutNotificationPlugin.java"}
     1:4:void <init>():32:32 -> <init>
     1:4:void $r8$lambda$me5k45bmKSnya6FNZOtdAR1aTNU(android.webkit.WebView,java.lang.String):0:0 -> c
       # {"id":"com.android.tools.r8.synthesized"}
-    1:11:void consumeAction(com.getcapacitor.PluginCall):159:159 -> consumeAction
+    1:7:void cancelRestSound(com.getcapacitor.PluginCall):163:163 -> cancelRestSound
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldv;)V"}
-    12:19:void consumeAction(com.getcapacitor.PluginCall):160:160 -> consumeAction
-    20:30:void consumeAction(com.getcapacitor.PluginCall):161:161 -> consumeAction
-    31:32:void consumeAction(com.getcapacitor.PluginCall):162:162 -> consumeAction
+    8:11:void cancelRestSound(com.getcapacitor.PluginCall):164:164 -> cancelRestSound
+    1:11:void consumeAction(com.getcapacitor.PluginCall):180:180 -> consumeAction
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldv;)V"}
+    12:19:void consumeAction(com.getcapacitor.PluginCall):181:181 -> consumeAction
+    20:30:void consumeAction(com.getcapacitor.PluginCall):182:182 -> consumeAction
+    31:32:void consumeAction(com.getcapacitor.PluginCall):183:183 -> consumeAction
     33:35:void com.getcapacitor.JSObject.<init>():18:18 -> consumeAction
-    33:35:void consumeAction(com.getcapacitor.PluginCall):162 -> consumeAction
-    36:57:void consumeAction(com.getcapacitor.PluginCall):163:163 -> consumeAction
-    58:61:void consumeAction(com.getcapacitor.PluginCall):164:164 -> consumeAction
-    4:9:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):169:169 -> handleNotificationAction
-    10:26:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):170:170 -> handleNotificationAction
-    27:33:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):172:172 -> handleNotificationAction
-    34:39:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):173:173 -> handleNotificationAction
-    40:43:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):174:174 -> handleNotificationAction
-    44:48:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):175:175 -> handleNotificationAction
-    49:52:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):178:178 -> handleNotificationAction
+    33:35:void consumeAction(com.getcapacitor.PluginCall):183 -> consumeAction
+    36:57:void consumeAction(com.getcapacitor.PluginCall):184:184 -> consumeAction
+    58:61:void consumeAction(com.getcapacitor.PluginCall):185:185 -> consumeAction
+    4:9:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):190:190 -> handleNotificationAction
+    10:26:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):191:191 -> handleNotificationAction
+    27:33:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):193:193 -> handleNotificationAction
+    34:39:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):194:194 -> handleNotificationAction
+    40:43:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):195:195 -> handleNotificationAction
+    44:48:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):196:196 -> handleNotificationAction
+    49:52:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):199:199 -> handleNotificationAction
     53:56:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):0:0 -> handleNotificationAction
       # {"id":"com.android.tools.r8.outlineCallsite","positions":{"1":70,"3":72,"6":75,"9":79,"12":84},"outline":"Lmz;b(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}
-    57:65:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):179:179 -> handleNotificationAction
-    66:69:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):181:181 -> handleNotificationAction
-    70:70:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):178:178 -> handleNotificationAction
-    72:72:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):178:178 -> handleNotificationAction
-    75:75:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):178:178 -> handleNotificationAction
-    79:79:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):178:178 -> handleNotificationAction
-    84:84:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):178:178 -> handleNotificationAction
-    2:5:void lambda$handleNotificationAction$0(android.webkit.WebView,java.lang.String):179:179 -> lambda$handleNotificationAction$0
+    57:65:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):200:200 -> handleNotificationAction
+    66:69:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):202:202 -> handleNotificationAction
+    70:70:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):199:199 -> handleNotificationAction
+    72:72:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):199:199 -> handleNotificationAction
+    75:75:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):199:199 -> handleNotificationAction
+    79:79:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):199:199 -> handleNotificationAction
+    84:84:void handleNotificationAction(android.content.Context,android.content.Intent,android.webkit.WebView):199:199 -> handleNotificationAction
+    2:5:void lambda$handleNotificationAction$0(android.webkit.WebView,java.lang.String):200:200 -> lambda$handleNotificationAction$0
     1:6:void notificationPermissionResult(com.getcapacitor.PluginCall):54:54 -> notificationPermissionResult
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldv;)V"}
     7:18:void notificationPermissionResult(com.getcapacitor.PluginCall):55:55 -> notificationPermissionResult
@@ -105402,14 +105494,47 @@ com.loxewyx.profit.WorkoutNotificationPlugin -> com.loxewyx.profit.WorkoutNotifi
     24:29:void notificationPermissionResult(com.getcapacitor.PluginCall):57:57 -> notificationPermissionResult
     30:33:void notificationPermissionResult(com.getcapacitor.PluginCall):58:58 -> notificationPermissionResult
     34:37:void notificationPermissionResult(com.getcapacitor.PluginCall):61:61 -> notificationPermissionResult
-    1:6:void openSettings(com.getcapacitor.PluginCall):187:187 -> openSettings
+    1:6:void openSettings(com.getcapacitor.PluginCall):208:208 -> openSettings
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldv;)V"}
-    7:13:void openSettings(com.getcapacitor.PluginCall):188:188 -> openSettings
-    14:28:void openSettings(com.getcapacitor.PluginCall):189:189 -> openSettings
-    29:42:void openSettings(com.getcapacitor.PluginCall):191:191 -> openSettings
-    43:65:void openSettings(com.getcapacitor.PluginCall):192:192 -> openSettings
-    66:72:void openSettings(com.getcapacitor.PluginCall):194:194 -> openSettings
-    73:76:void openSettings(com.getcapacitor.PluginCall):195:195 -> openSettings
+    7:13:void openSettings(com.getcapacitor.PluginCall):209:209 -> openSettings
+    14:28:void openSettings(com.getcapacitor.PluginCall):210:210 -> openSettings
+    29:42:void openSettings(com.getcapacitor.PluginCall):212:212 -> openSettings
+    43:65:void openSettings(com.getcapacitor.PluginCall):213:213 -> openSettings
+    66:72:void openSettings(com.getcapacitor.PluginCall):215:215 -> openSettings
+    73:76:void openSettings(com.getcapacitor.PluginCall):216:216 -> openSettings
+    1:2:com.getcapacitor.JSObject com.getcapacitor.PluginCall.getData():151:151 -> scheduleRestSound
+    1:2:void scheduleRestSound(com.getcapacitor.PluginCall):149 -> scheduleRestSound
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldv;)V"}
+    3:10:void scheduleRestSound(com.getcapacitor.PluginCall):149:149 -> scheduleRestSound
+    11:12:com.getcapacitor.JSObject com.getcapacitor.PluginCall.getData():151:151 -> scheduleRestSound
+    11:12:void scheduleRestSound(com.getcapacitor.PluginCall):150 -> scheduleRestSound
+    13:30:void scheduleRestSound(com.getcapacitor.PluginCall):150:150 -> scheduleRestSound
+    31:37:void scheduleRestSound(com.getcapacitor.PluginCall):152:152 -> scheduleRestSound
+    38:41:void scheduleRestSound(com.getcapacitor.PluginCall):153:153 -> scheduleRestSound
+    42:63:void scheduleRestSound(com.getcapacitor.PluginCall):157:157 -> scheduleRestSound
+    64:74:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):41:41 -> scheduleRestSound
+    64:74:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    75:85:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):43:43 -> scheduleRestSound
+    75:85:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    86:94:android.app.PendingIntent com.loxewyx.profit.RestFinishedReceiver.alarmIntent(android.content.Context,java.lang.String):30:30 -> scheduleRestSound
+    86:94:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):44 -> scheduleRestSound
+    86:94:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    95:103:android.app.PendingIntent com.loxewyx.profit.RestFinishedReceiver.alarmIntent(android.content.Context,java.lang.String):31:31 -> scheduleRestSound
+    95:103:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):44 -> scheduleRestSound
+    95:103:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    104:107:android.app.PendingIntent com.loxewyx.profit.RestFinishedReceiver.alarmIntent(android.content.Context,java.lang.String):32:32 -> scheduleRestSound
+    104:107:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):44 -> scheduleRestSound
+    104:107:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    108:121:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):45:45 -> scheduleRestSound
+    108:121:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    122:125:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):54:54 -> scheduleRestSound
+    122:125:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    126:129:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):49:49 -> scheduleRestSound
+    126:129:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    130:132:void com.loxewyx.profit.RestFinishedReceiver.schedule(android.content.Context,long,java.lang.String):60:60 -> scheduleRestSound
+    130:132:void scheduleRestSound(com.getcapacitor.PluginCall):157 -> scheduleRestSound
+    133:136:void scheduleRestSound(com.getcapacitor.PluginCall):158:158 -> scheduleRestSound
     1:6:void show(com.getcapacitor.PluginCall):44:44 -> show
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldv;)V"}
     7:16:void show(com.getcapacitor.PluginCall):45:45 -> show
@@ -105503,18 +105628,20 @@ com.loxewyx.profit.WorkoutNotificationPlugin -> com.loxewyx.profit.WorkoutNotifi
     403:409:void showNotification(com.getcapacitor.PluginCall):138 -> showNotification
     410:414:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.addAction(androidx.core.app.NotificationCompat$Action):2065:2065 -> showNotification
     410:414:void showNotification(com.getcapacitor.PluginCall):132 -> showNotification
-    415:417:void showNotification(com.getcapacitor.PluginCall):140:140 -> showNotification
-    418:426:void showNotification(com.getcapacitor.PluginCall):141:141 -> showNotification
-    427:428:void showNotification(com.getcapacitor.PluginCall):142:142 -> showNotification
-    429:431:void com.getcapacitor.JSObject.<init>():18:18 -> showNotification
-    429:431:void showNotification(com.getcapacitor.PluginCall):142 -> showNotification
-    432:437:void showNotification(com.getcapacitor.PluginCall):143:143 -> showNotification
-    438:441:void showNotification(com.getcapacitor.PluginCall):144:144 -> showNotification
-    1:16:void stop(com.getcapacitor.PluginCall):149:149 -> stop
+    415:421:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52:52 -> showNotification
+    415:421:void showNotification(com.getcapacitor.PluginCall):140 -> showNotification
+    422:430:void showNotification(com.getcapacitor.PluginCall):141:141 -> showNotification
+    431:432:void showNotification(com.getcapacitor.PluginCall):142:142 -> showNotification
+    433:435:void com.getcapacitor.JSObject.<init>():18:18 -> showNotification
+    433:435:void showNotification(com.getcapacitor.PluginCall):142 -> showNotification
+    436:441:void showNotification(com.getcapacitor.PluginCall):143:143 -> showNotification
+    442:445:void showNotification(com.getcapacitor.PluginCall):144:144 -> showNotification
+    1:7:void stop(com.getcapacitor.PluginCall):169:169 -> stop
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldv;)V"}
-    17:19:void stop(com.getcapacitor.PluginCall):151:151 -> stop
-    20:43:void stop(com.getcapacitor.PluginCall):153:153 -> stop
-    44:47:void stop(com.getcapacitor.PluginCall):154:154 -> stop
+    8:23:void stop(com.getcapacitor.PluginCall):170:170 -> stop
+    24:26:void stop(com.getcapacitor.PluginCall):172:172 -> stop
+    27:50:void stop(com.getcapacitor.PluginCall):174:174 -> stop
+    51:54:void stop(com.getcapacitor.PluginCall):175:175 -> stop
 javax.inject.Provider -> dw:
 # {"id":"sourceFile","fileName":"Provider.java"}
     java.lang.Object get() -> get
@@ -106177,116 +106304,97 @@ kotlin.collections.CollectionsKt__CollectionsKt -> ra:
     java.lang.Boolean com.google.android.gms.common.util.DeviceProperties.zzl -> h
     2:5:void androidx.core.view.inputmethod.EditorInfoCompat.<clinit>():95:95 -> <clinit>
     6:13:void androidx.core.content.res.ResourcesCompat$ThemeCompat$Api23Impl.<clinit>():757:757 -> <clinit>
-    1:27:android.net.Uri com.loxewyx.profit.NotificationBranding.notificationSoundUri(android.content.Context):40:40 -> a
-    1:27:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-      # {"id":"com.android.tools.r8.residualsignature","signature":"(Lyt;Landroid/content/Context;)V"}
-    28:29:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSound(android.net.Uri):1629:1629 -> a
-    28:29:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    30:32:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSound(android.net.Uri):1629:1629 -> a
-    30:32:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-    33:34:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSound(android.net.Uri):1630:1630 -> a
-    33:34:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-    35:39:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSound(android.net.Uri):1632:1632 -> a
-    35:39:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-    40:44:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSound(android.net.Uri):1633:1633 -> a
-    40:44:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-    45:48:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSound(android.net.Uri):1635:1635 -> a
-    45:48:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-    49:55:androidx.core.app.NotificationCompat$Builder androidx.core.app.NotificationCompat$Builder.setSound(android.net.Uri):1636:1636 -> a
-    49:55:void com.loxewyx.profit.NotificationBranding.applyNotificationSound(androidx.core.app.NotificationCompat$Builder,android.content.Context):52 -> a
-    1:6:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):44:44 -> b
-    7:11:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):45:45 -> b
-    12:15:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):46:46 -> b
-    16:19:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):47:47 -> b
-    20:46:android.net.Uri com.loxewyx.profit.NotificationBranding.notificationSoundUri(android.content.Context):40:40 -> b
-    20:46:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):48 -> b
-    47:50:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):48:48 -> b
-    4:9:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122:122 -> c
+    1:6:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):44:44 -> a
+    7:11:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):45:45 -> a
+    12:15:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):46:46 -> a
+    16:19:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):47:47 -> a
+    20:27:void com.loxewyx.profit.NotificationBranding.configureNotificationChannel(android.app.NotificationChannel,android.content.Context):48:48 -> a
+    4:9:java.lang.Object kotlin.ResultKt.createFailure(java.lang.Throwable):122:122 -> b
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ljava/lang/Throwable;)Lmx;"}
-    5:10:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):29:29 -> d
-    11:17:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):30:30 -> d
-    18:39:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):31:31 -> d
-    40:45:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):32:32 -> d
-    46:51:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):33:33 -> d
-    52:54:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):34:34 -> d
-    55:58:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):35:35 -> d
-    22:24:void kotlinx.coroutines.flow.FlowKt__ChannelsKt$emitAllImpl$1.<init>(kotlin.coroutines.Continuation):0:0 -> e
-    22:24:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):0 -> e
+    5:10:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):29:29 -> c
+    11:17:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):30:30 -> c
+    18:39:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):31:31 -> c
+    40:45:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):32:32 -> c
+    46:51:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):33:33 -> c
+    52:54:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):34:34 -> c
+    55:58:android.graphics.Bitmap com.loxewyx.profit.NotificationBranding.drawableBitmap(android.content.Context,android.graphics.drawable.Drawable,java.lang.Integer):35:35 -> c
+    22:24:void kotlinx.coroutines.flow.FlowKt__ChannelsKt$emitAllImpl$1.<init>(kotlin.coroutines.Continuation):0:0 -> d
+    22:24:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):0 -> d
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ldj;Lxv;ZLyc;)Ljava/lang/Object;"}
-    25:26:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):0:0 -> e
-    27:78:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):28:28 -> e
-    79:80:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.ChannelCoroutine.iterator():0:0 -> e
-    79:80:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    81:83:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.ChannelCoroutine.iterator():0:0 -> e
-    81:83:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    84:88:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.BufferedChannel.iterator():1550:1550 -> e
-    84:88:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.ChannelCoroutine.iterator():0 -> e
-    84:88:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    89:118:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32:32 -> e
-    119:120:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1677:1677 -> e
-    119:120:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    121:124:kotlinx.coroutines.internal.Symbol kotlinx.coroutines.channels.BufferedChannelKt.access$getNO_RECEIVE_RESULT$p():1:1 -> e
-    121:124:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1678 -> e
-    121:124:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    125:126:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1679:1679 -> e
-    125:126:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    127:130:kotlinx.coroutines.internal.Symbol kotlinx.coroutines.channels.BufferedChannelKt.getCHANNEL_CLOSED():2985:2985 -> e
-    127:130:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681 -> e
-    127:130:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    131:146:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):33:33 -> e
-    147:148:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681:1681 -> e
-    147:148:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    149:158:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.getReceiveException():1739:1739 -> e
-    149:158:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.access$getReceiveException(kotlinx.coroutines.channels.BufferedChannel):33 -> e
-    149:158:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681 -> e
-    149:158:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    159:161:void kotlinx.coroutines.channels.ClosedReceiveChannelException.<init>(java.lang.String):1528:1528 -> e
-    159:161:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.getReceiveException():1739 -> e
-    159:161:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.access$getReceiveException(kotlinx.coroutines.channels.BufferedChannel):33 -> e
-    159:161:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681 -> e
-    159:161:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    162:164:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681:1681 -> e
-    162:164:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    165:174:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1678:1678 -> e
-    165:174:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> e
-    175:178:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):267:267 -> e
-    175:178:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> e
-    175:178:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> e
-    179:182:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):37:37 -> e
-    183:191:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):268:268 -> e
-    183:191:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> e
-    183:191:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> e
-    192:201:java.util.concurrent.CancellationException kotlinx.coroutines.ExceptionsKt.CancellationException(java.lang.String,java.lang.Throwable):17:17 -> e
-    192:201:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):268 -> e
-    192:201:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> e
-    192:201:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> e
-    202:204:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):267:267 -> e
-    202:204:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> e
-    202:204:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> e
-    205:205:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39:39 -> e
-    1:4:boolean com.getcapacitor.util.JSONUtils.getBoolean(org.json.JSONObject,java.lang.String,boolean):46:46 -> f
-    5:8:boolean com.getcapacitor.util.JSONUtils.getBoolean(org.json.JSONObject,java.lang.String,boolean):48:48 -> f
-    9:14:boolean com.getcapacitor.util.JSONUtils.getBoolean(org.json.JSONObject,java.lang.String,boolean):50:50 -> f
-    1:6:java.lang.String com.getcapacitor.util.JSONUtils.getDeepestKey(java.lang.String):138:138 -> g
-    7:9:java.lang.String com.getcapacitor.util.JSONUtils.getDeepestKey(java.lang.String):139:139 -> g
-    10:17:java.lang.String com.getcapacitor.util.JSONUtils.getDeepestKey(java.lang.String):140:140 -> g
-    1:7:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):155:155 -> h
+    25:26:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):0:0 -> d
+    27:78:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):28:28 -> d
+    79:80:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.ChannelCoroutine.iterator():0:0 -> d
+    79:80:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    81:83:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.ChannelCoroutine.iterator():0:0 -> d
+    81:83:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    84:88:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.BufferedChannel.iterator():1550:1550 -> d
+    84:88:kotlinx.coroutines.channels.ChannelIterator kotlinx.coroutines.channels.ChannelCoroutine.iterator():0 -> d
+    84:88:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    89:118:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32:32 -> d
+    119:120:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1677:1677 -> d
+    119:120:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    121:124:kotlinx.coroutines.internal.Symbol kotlinx.coroutines.channels.BufferedChannelKt.access$getNO_RECEIVE_RESULT$p():1:1 -> d
+    121:124:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1678 -> d
+    121:124:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    125:126:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1679:1679 -> d
+    125:126:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    127:130:kotlinx.coroutines.internal.Symbol kotlinx.coroutines.channels.BufferedChannelKt.getCHANNEL_CLOSED():2985:2985 -> d
+    127:130:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681 -> d
+    127:130:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    131:146:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):33:33 -> d
+    147:148:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681:1681 -> d
+    147:148:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    149:158:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.getReceiveException():1739:1739 -> d
+    149:158:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.access$getReceiveException(kotlinx.coroutines.channels.BufferedChannel):33 -> d
+    149:158:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681 -> d
+    149:158:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    159:161:void kotlinx.coroutines.channels.ClosedReceiveChannelException.<init>(java.lang.String):1528:1528 -> d
+    159:161:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.getReceiveException():1739 -> d
+    159:161:java.lang.Throwable kotlinx.coroutines.channels.BufferedChannel.access$getReceiveException(kotlinx.coroutines.channels.BufferedChannel):33 -> d
+    159:161:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681 -> d
+    159:161:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    162:164:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1681:1681 -> d
+    162:164:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    165:174:java.lang.Object kotlinx.coroutines.channels.BufferedChannel$BufferedChannelIterator.next():1678:1678 -> d
+    165:174:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):32 -> d
+    175:178:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):267:267 -> d
+    175:178:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> d
+    175:178:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> d
+    179:182:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):37:37 -> d
+    183:191:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):268:268 -> d
+    183:191:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> d
+    183:191:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> d
+    192:201:java.util.concurrent.CancellationException kotlinx.coroutines.ExceptionsKt.CancellationException(java.lang.String,java.lang.Throwable):17:17 -> d
+    192:201:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):268 -> d
+    192:201:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> d
+    192:201:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> d
+    202:204:void kotlinx.coroutines.channels.ChannelsKt__Channels_commonKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):267:267 -> d
+    202:204:void kotlinx.coroutines.channels.ChannelsKt.cancelConsumed(kotlinx.coroutines.channels.ReceiveChannel,java.lang.Throwable):1 -> d
+    202:204:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39 -> d
+    205:205:java.lang.Object kotlinx.coroutines.flow.FlowKt__ChannelsKt.emitAllImpl$FlowKt__ChannelsKt(kotlinx.coroutines.flow.FlowCollector,kotlinx.coroutines.channels.ReceiveChannel,boolean,kotlin.coroutines.Continuation):39:39 -> d
+    1:4:boolean com.getcapacitor.util.JSONUtils.getBoolean(org.json.JSONObject,java.lang.String,boolean):46:46 -> e
+    5:8:boolean com.getcapacitor.util.JSONUtils.getBoolean(org.json.JSONObject,java.lang.String,boolean):48:48 -> e
+    9:14:boolean com.getcapacitor.util.JSONUtils.getBoolean(org.json.JSONObject,java.lang.String,boolean):50:50 -> e
+    1:6:java.lang.String com.getcapacitor.util.JSONUtils.getDeepestKey(java.lang.String):138:138 -> f
+    7:9:java.lang.String com.getcapacitor.util.JSONUtils.getDeepestKey(java.lang.String):139:139 -> f
+    10:17:java.lang.String com.getcapacitor.util.JSONUtils.getDeepestKey(java.lang.String):140:140 -> f
+    1:7:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):155:155 -> g
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Ljava/lang/String;Lorg/json/JSONObject;)Lorg/json/JSONObject;"}
-    8:12:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):159:159 -> h
-    13:14:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):160:160 -> h
-    15:22:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):161:161 -> h
-    1:4:java.lang.String com.getcapacitor.util.JSONUtils.getString(org.json.JSONObject,java.lang.String,java.lang.String):21:21 -> i
-    5:8:java.lang.String com.getcapacitor.util.JSONUtils.getString(org.json.JSONObject,java.lang.String,java.lang.String):23:23 -> i
-    9:17:java.lang.String com.getcapacitor.util.JSONUtils.getString(org.json.JSONObject,java.lang.String,java.lang.String):25:25 -> i
-    1:20:boolean com.google.android.gms.common.util.DeviceProperties.zzd(android.content.Context):1:1 -> j
-    1:20:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1 -> j
-    21:26:boolean com.google.android.gms.common.util.DeviceProperties.zzd(android.content.Context):2:2 -> j
-    21:26:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1 -> j
-    27:32:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1:1 -> j
-    33:42:boolean com.google.android.gms.common.util.PlatformVersion.isAtLeastR():0:0 -> j
-    33:42:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1 -> j
-    1:8:java.util.List kotlin.collections.CollectionsKt__CollectionsJVMKt.listOf(java.lang.Object):21:21 -> k
+    8:12:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):159:159 -> g
+    13:14:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):160:160 -> g
+    15:22:org.json.JSONObject com.getcapacitor.util.JSONUtils.getDeepestObject(org.json.JSONObject,java.lang.String):161:161 -> g
+    1:4:java.lang.String com.getcapacitor.util.JSONUtils.getString(org.json.JSONObject,java.lang.String,java.lang.String):21:21 -> h
+    5:8:java.lang.String com.getcapacitor.util.JSONUtils.getString(org.json.JSONObject,java.lang.String,java.lang.String):23:23 -> h
+    9:17:java.lang.String com.getcapacitor.util.JSONUtils.getString(org.json.JSONObject,java.lang.String,java.lang.String):25:25 -> h
+    1:20:boolean com.google.android.gms.common.util.DeviceProperties.zzd(android.content.Context):1:1 -> i
+    1:20:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1 -> i
+    21:26:boolean com.google.android.gms.common.util.DeviceProperties.zzd(android.content.Context):2:2 -> i
+    21:26:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1 -> i
+    27:32:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1:1 -> i
+    33:42:boolean com.google.android.gms.common.util.PlatformVersion.isAtLeastR():0:0 -> i
+    33:42:boolean com.google.android.gms.common.util.DeviceProperties.isWearableWithoutPlayStore(android.content.Context):1 -> i
+    1:8:java.util.List kotlin.collections.CollectionsKt__CollectionsJVMKt.listOf(java.lang.Object):21:21 -> j
+    1:28:android.net.Uri com.loxewyx.profit.NotificationBranding.notificationSoundUri(android.content.Context):40:40 -> k
     3:6:android.view.inputmethod.InputConnection androidx.appcompat.widget.AppCompatHintHelper.onCreateInputConnection(android.view.inputmethod.InputConnection,android.view.inputmethod.EditorInfo,android.view.View):28:28 -> l
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/view/inputmethod/EditorInfo;Landroid/view/inputmethod/InputConnection;Landroid/widget/TextView;)V"}
     7:10:android.view.inputmethod.InputConnection androidx.appcompat.widget.AppCompatHintHelper.onCreateInputConnection(android.view.inputmethod.InputConnection,android.view.inputmethod.EditorInfo,android.view.View):31:31 -> l

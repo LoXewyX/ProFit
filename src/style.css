@@ -57,10 +57,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .app-shell[data-theme="light"] .modal-backdrop,
 .app-shell[data-theme="light"] .celebration-backdrop,
 .app-shell[data-theme="light"] .workout-exercise-picker-screen,
-.app-shell[data-theme="light"] .toast { filter: invert(1) hue-rotate(180deg); }
+.app-shell[data-theme="light"] .toast { filter: invert(1) hue-rotate(180deg) contrast(.62) brightness(1.22); }
 .app-shell[data-theme="light"] img,
 .app-shell[data-theme="light"] video,
-.app-shell[data-theme="light"] canvas { filter: invert(1) hue-rotate(180deg); }
+.app-shell[data-theme="light"] canvas { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(1.613); }
 .app-shell[data-theme="light"] input[type="checkbox"],
 .app-shell[data-theme="light"] .profile-reminders-section .reminder-setting .setting-icon > .icon,
 .app-shell[data-theme="light"] .reminder-quiet-picker input::-webkit-calendar-picker-indicator,
@@ -527,6 +527,9 @@ h1, h2, p { margin-top: 0; }
 .modal-wide { width: min(100%, 850px); }
 .modal-header { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: space-between; height: 45px; padding: 0 19px; border-bottom: 1px solid #2b322c; background: #181d19ef; backdrop-filter: blur(10px); }
 .modal-header .eyebrow { color: #84907e; font-size: 9px; }
+.modal-header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; margin-left: auto; margin-right: 9px; }
+.preview-add-exercise-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--accent-soft-line); border-radius: 999px; background: var(--accent-surface); color: var(--accent); font-size: 11px; font-weight: 600; cursor: pointer; }
+.preview-add-exercise-button:hover { border-color: var(--accent-line); color: var(--accent); }
 .icon-button { display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid #353d36; border-radius: 5px; background: #222823; color: #aeb8aa; cursor: pointer; }
 .icon-button:hover { border-color: #566052; background: #2a322a; color: #e3e9dd; }
 .modal-close-button { border-radius: 50%; }
@@ -973,7 +976,7 @@ h1, h2, p { margin-top: 0; }
 .ai-setting-toggle > input, .ai-nano-toggle > input { flex: 0 0 auto; width: 19px; height: 19px; margin: 0; accent-color: var(--accent); }
 .ai-setting-details { display: grid; gap: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
 .ai-api-key-field { display: grid; gap: 6px; min-width: 0; }
-.ai-api-key-field input { width: 100%; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--accent-soft-line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 12px; }
+.ai-api-key-field input, .ai-api-key-field select { width: 100%; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--accent-soft-line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 12px; }
 .ai-api-key-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .ai-api-key-actions > a { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; color: var(--accent); font-size: 10px; font-weight: 600; text-decoration: none; }
 .ai-api-key-actions > a:hover { text-decoration: underline; }
@@ -1207,8 +1210,8 @@ h1, h2, p { margin-top: 0; }
   .routine-detail-art .muscle-figure-svg { width: 68px; height: auto; }
   .routine-detail-stats { flex-wrap: wrap; gap: 7px; font-size: 8px; }
   .routine-detail-stats strong { font-size: 10px; }
-  .routine-detail-list .detail-block-head { align-items: flex-start; }
-  .routine-detail-list .muted-label { max-width: 105px; text-align: right; line-height: 1.4; }
+  .routine-detail-list .detail-block-head { align-items: stretch; flex-direction: column; gap: 6px; }
+  .routine-detail-list .muted-label { max-width: none; text-align: left; font-size: 11px; line-height: 1.6; letter-spacing: .01em; }
   .routine-exercise-row, .routine-picker-row { gap: 6px; padding: 7px 6px; }
   .routine-exercise-index { flex-basis: 22px; width: 22px; height: 22px; font-size: 8px; }
   .routine-exercise-visual { flex-basis: 48px; width: 48px; height: 42px; }
@@ -1880,7 +1883,7 @@ html, body, #app, .app-shell, .main-area { overscroll-behavior-y: none; }
 .picker-screen-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 5px 2px 0; }
 .picker-screen-header h2 { margin: 4px 0 5px; color: #eef2e9; font-size: clamp(26px, 4vw, 37.44px); font-weight: 570; letter-spacing: -1.1px; }
 .picker-screen-header p { margin: 0; color: #919c8e; font-size: 13.5px; }
-.picker-screen-close { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; }
+.picker-screen-close, .picker-screen-close:hover { flex: 0 0 48px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: transparent; box-shadow: none; }
 .picker-screen-search { width: 100%; height: 54px; padding: 0 16px; border-color: #3a453a; border-radius: 15px; background: #1a211b; }
 .picker-screen-search .icon { color: var(--accent); }
 .picker-screen-search input { font-size: 15.5px; }
@@ -3342,6 +3345,12 @@ html, body, #app, .app-shell, .main-area { overscroll-behavior-y: none; }
 .routine-template-fields input, .routine-template-fields textarea { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #394239; border-radius: 7px; background: #131814; color: #e0e8dc; font-size: 14.5px; }
 .routine-template-fields textarea { min-height: 66px; resize: vertical; }
 .routine-template-comment, .routine-template-target-field { grid-column: 1 / -1; }
+.session-prescription-row { display: flex; align-items: stretch; gap: 7px; min-width: 0; margin: 7px 0 10px; }
+.session-prescription-row .session-template-target { flex: 0 1 auto; min-width: 0; margin: 0; white-space: nowrap; }
+.session-prescription-row .session-rest-control { align-self: stretch; }
+.session-prescription-row .session-rest-control { flex: 1 1 auto; min-width: 0; margin: 0; }
+.session-prescription-row .session-rest-control > label { flex: 1 1 auto; }
+.session-prescription-row .session-rest-control input { margin-left: auto; }
 .session-template-target { display: flex; align-items: center; gap: 6px; margin-top: -2px; padding: 6px 8px; border: 1px solid var(--accent-soft-line); border-radius: 6px; background: var(--accent-surface); color: var(--accent); font-size: 12px; line-height: 1.35; }
 .workout-rest-summary { display: flex; align-items: center; gap: 7px; min-width: 0; margin: 6px 0 9px; padding: 7px 9px; border: 1px solid var(--accent-soft-line); border-radius: 9px; background: var(--accent-surface); color: var(--text-secondary, #aab4a6); font-size: 12px; }
 .workout-rest-summary .icon { flex: 0 0 auto; color: var(--accent); }
@@ -3597,6 +3606,17 @@ html, body, #app, .app-shell, .main-area { overscroll-behavior-y: none; }
 }
 .workout-session-modal .workout-modal-title { flex: 0 0 auto; margin-bottom: 10px; }
 .workout-session-modal .workout-modal-title > p { margin-top: -4px; }
+.workout-session-modal .session-actions { justify-content: stretch; }
+.workout-session-modal .session-actions .button { width: 100%; min-height: 46px; justify-content: center; }
+.session-weight-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; margin: 0 0 7px; font-size: 10px; font-variant-numeric: tabular-nums; }
+.session-weight-summary-manual { color: var(--accent); font-weight: 700; }
+.session-weight-summary-plus, .session-weight-summary-equals { color: #758073; }
+.session-weight-summary-body { color: #93a08e; font-weight: 500; }
+.session-weight-summary-total { color: #dbe5d4; font-weight: 700; }
+.session-weight-cell { display: grid; gap: 2px; }
+.session-weight-cell input { width: 100%; }
+.session-weight-static { display: grid; height: 27px; place-items: center; border: 1px dashed #343d35; border-radius: 4px; color: #9aa79a; font-size: 9px; }
+.session-weight-body-extra { color: #8b978a; font-size: 8px; text-align: right; }
 .workout-session-modal .session-entry-list {
   flex: 1 1 auto;
   min-height: 0;
@@ -4278,4 +4298,101 @@ html, body, #app, .app-shell, .main-area { overscroll-behavior-y: none; }
   }
   .gemini-modal-actions .gemini-status > i { flex: 0 0 7px; }
   .gemini-assistant-modal .modal-header-actions { margin-right: 5px; }
+}
+
+/* Active session: compact top-bar tools, carousel/list views and compact empty state. */
+.session-top-tool {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted, #8c958a);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.session-top-tool:hover,
+.session-top-tool.active { color: var(--accent); }
+.session-top-tool .icon { color: currentColor; }
+.workout-session-modal .session-entry-list { min-height: 0; }
+.workout-session-modal .session-entry-list.is-carousel {
+  display: flex;
+  grid-template-columns: none;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.workout-session-modal .session-entry-list.is-carousel::-webkit-scrollbar { display: none; }
+.workout-session-modal .session-entry-list.is-carousel > .session-entry {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 11px;
+  box-sizing: border-box;
+}
+.workout-session-modal .session-entry-list.is-empty {
+  flex: 0 0 auto;
+  max-height: none;
+}
+.workout-session-modal .session-entry-list.is-empty .session-empty-hint {
+  padding: 12px;
+  font-size: 11px;
+}
+@media (max-width: 620px) {
+  .session-set-inputs .session-weight-static { height: 42px; font-size: 12px; }
+}
+
+/* Free workout button at the top of the routines list. */
+.routine-free-workout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 10px;
+  white-space: nowrap;
+}
+
+/* Carousel: drag support and vertically centered card content. */
+.workout-session-modal .session-entry-list.is-carousel {
+  width: 100%;
+  max-width: 100%;
+  cursor: grab;
+}
+.workout-session-modal .session-entry-list.is-carousel:active { cursor: grabbing; }
+.workout-session-modal .session-entry-list.is-carousel > .session-entry {
+  display: flex;
+  flex-direction: column;
+}
+.workout-session-modal .session-entry-list.is-carousel > .session-entry > :first-child { margin-top: auto; }
+.workout-session-modal .session-entry-list.is-carousel > .session-entry > :last-child { margin-bottom: auto; }
+
+/* Trash action inside the AI chat history sidebar. */
+.gemini-sidebar-brand .gemini-chat-delete-current {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+}
+.gemini-sidebar-brand .gemini-chat-delete-current:disabled { opacity: .4; cursor: default; }
+
+/* Let the carousel handle horizontal drags on touch without blocking card scroll. */
+.workout-session-modal .session-entry-list.is-carousel {
+  touch-action: pan-y;
 }

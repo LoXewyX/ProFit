@@ -145,7 +145,28 @@ public class WorkoutNotificationPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void scheduleRestSound(PluginCall call) {
+        double seconds = call.getData().optDouble("seconds", 0);
+        String language = call.getData().optString("language", java.util.Locale.getDefault().getLanguage());
+        if(!(seconds > 0)) {
+            RestFinishedReceiver.cancel(getContext());
+            call.resolve();
+            return;
+        }
+        // Small delay so the in-app timer can cancel it when the app is in the foreground.
+        RestFinishedReceiver.schedule(getContext(), Math.round((seconds + 0.4) * 1000.0), language);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void cancelRestSound(PluginCall call) {
+        RestFinishedReceiver.cancel(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
     public void stop(PluginCall call) {
+        RestFinishedReceiver.cancel(getContext());
         NotificationManager manager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) {
             manager.cancel(NOTIFICATION_ID);

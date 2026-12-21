@@ -15,7 +15,7 @@ import {
   resolveLanguage,
   translateText,
 } from "./i18n.js";
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, CapacitorHttp, registerPlugin } from "@capacitor/core";
 import { decodeRoutinePlan } from "./routine-link-codec.js";
 import {
   buildMuscleLoad,
@@ -366,49 +366,106 @@ const levenshteinWithin = (left, right, limit) => {
   }
   return previous[right.length] <= limit;
 };
-const matchesSearchQuery = (query, values) => {
+// Match each query word against one field. Lower is better; null means no match.
+const searchFieldScore = (queryWords, text) => {
+  const candidates = normalizeSearchText(text).split(" ").filter(Boolean);
+  if (!candidates.length) return null;
+  const compact = candidates.join("");
+  let total = 0;
+  for (const word of queryWords) {
+    let best = null;
+    candidates.forEach((candidate, index) => {
+      let score = null;
+      if (candidate === word) score = index;
+      else if (candidate.startsWith(word)) score = 4 + index;
+      else if (word.length >= 5 && candidate.includes(word)) score = 8 + index;
+      else if (word.length >= 4 && compact.includes(word)) score = 9 + index;
+      else {
+        const limit =
+          Math.max(word.length, candidate.length) >= 8
+            ? 2
+            : Math.max(word.length, candidate.length) >= 5
+              ? 1
+              : 0;
+        if (limit > 0 && levenshteinWithin(word, candidate, limit))
+          score = 12 + index;
+      }
+      if (score !== null) best = best === null ? score : Math.min(best, score);
+    });
+    if (best === null) return null;
+    total += best;
+  }
+  return total;
+};
+const localizedSearchText = (values) =>
+  values
+    .filter(Boolean)
+    .flatMap((value) => {
+      const localized = translateText(String(value));
+      return localized === value ? [value] : [value, localized];
+    })
+    .join(" ");
+// Relevance score: exact and short names first, then muscles, equipment and text.
+// A shorter name wins when two results score the same.
+const exerciseSearchScore = (query, exercise) => {
   const normalizedQuery = normalizeSearchText(query);
-  if (!normalizedQuery) return true;
-  const searchableText = normalizeSearchText(
-    (Array.isArray(values) ? values : [values]).filter(Boolean).join(" "),
-  );
-  if (!searchableText) return false;
-  if (searchableText.includes(normalizedQuery)) return true;
-  const words = searchableText.split(" ");
+  if (!normalizedQuery) return 0;
   const queryWords = normalizedQuery
     .split(" ")
-    .filter((word) => !searchStopWords.has(word));
-  return queryWords.every((word) =>
-    words.some((candidate) => {
-      if (
-        candidate === word ||
-        candidate.startsWith(word) ||
-        (word.length >= 4 && candidate.includes(word))
-      )
-        return true;
-      const limit =
-        Math.max(word.length, candidate.length) >= 8
-          ? 2
-          : Math.max(word.length, candidate.length) >= 5
-            ? 1
-            : 0;
-      return limit > 0 && levenshteinWithin(word, candidate, limit);
-    }),
-  );
-};
-const exerciseSearchValues = (exercise) => {
-  const values = [
+    .filter((word) => word && !searchStopWords.has(word));
+  if (!queryWords.length) return null;
+  const names = [...new Set([
     exercise?.name,
-    exercise?.muscle,
-    ...(exercise?.secondary || []),
-    exercise?.equipment,
-    exercise?.description,
-    ...(exercise?.cues || []),
-  ].filter(Boolean);
-  return values.flatMap((value) => {
-    const localized = translateText(String(value));
-    return localized === value ? [value] : [value, localized];
-  });
+    translateText(String(exercise?.name || "")),
+  ])]
+    .map((name) => ({
+      name: normalizeSearchText(name),
+      value: name,
+    }))
+    .filter((item) => item.name);
+  const nameScores = names
+    .map((item) => ({ ...item, score: searchFieldScore(queryWords, item.value) }))
+    .filter((item) => item.score !== null)
+    .sort((a, b) => a.score - b.score);
+  if (nameScores.length) {
+    const best = nameScores[0];
+    const exact = best.name === normalizedQuery ? 0 : 10;
+    return exact + best.score + Math.min(best.name.length, 140) / 100;
+  }
+  const categoryScore = searchFieldScore(
+    queryWords,
+    localizedSearchText([
+      exercise?.muscle,
+      ...(exercise?.secondary || []),
+      exercise?.equipment,
+    ]),
+  );
+  if (categoryScore !== null) return 200 + categoryScore;
+  const textScore = searchFieldScore(
+    queryWords,
+    localizedSearchText([exercise?.description, ...(exercise?.cues || [])]),
+  );
+  if (textScore !== null) return 300 + textScore;
+  return null;
+};
+const searchExercises = (query, list) => {
+  if (!normalizeSearchText(query)) return list;
+  return list
+    .map((exercise) => ({
+      exercise,
+      score: exerciseSearchScore(query, exercise),
+    }))
+    .filter((entry) => entry.score !== null)
+    .sort(
+      (a, b) =>
+        a.score - b.score ||
+        String(a.exercise.name || "").localeCompare(
+          String(b.exercise.name || ""),
+          intlLocale(),
+          { sensitivity: "base" },
+        ),
+    )
+    .map((entry) => entry.exercise);
 };
 const safeSetCount = (value, fallback = 1) => {
   const parsed = Number(value);
@@ -1314,6 +1371,12 @@ const icons = {
     </>
   ),
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  carousel: (
+    <>
+      <rect x="3" y="6" width="8" height="12" rx="1.5" />
+      <path d="M14 8h2M19 8h2M14 12h2M19 12h2M14 16h2M19 16h2" />
+    </>
+  ),
   plus: (
     <>
       <path d="M12 5v14M5 12h14" />
@@ -1348,6 +1411,12 @@ const icons = {
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l2 1.3M4.5 4.5l15 15" />
+    </>
+  ),
+  skipForward: (
+    <>
+      <path d="M5 5.5 10.8 12 5 18.5V5.5Z" />
+      <path d="M12.2 5.5 18 12l-5.8 6.5V5.5Z" />
     </>
   ),
   flame: (
@@ -2295,7 +2364,6 @@ function Dashboard({
             </span>
             <span class="welcome-greeting">
               {greeting}
-              {name ? `, ${name}` : ""}
               <span class="welcome-dot">.</span>
             </span>
           </h1>
@@ -2313,13 +2381,6 @@ function Dashboard({
               <Icon name="sparkles" size={21} />
             </button>
           )}
-          <Avatar
-            name={name}
-            src={avatar}
-            className="avatar-button"
-            onClick={() => onNavigate("profile")}
-            fireDays={weeklyGoalStats.currentWeekDays}
-          />
         </div>
       </section>
       <section
@@ -2718,7 +2779,7 @@ function formatMetric(stats, metricId, unit) {
   return { main: main.toLocaleString(intlLocale()), suffix, foot };
 }
 
-function ExercisePreviewModal({ exercise, onClose, onTop = false }) {
+function ExercisePreviewModal({ exercise, onClose, onTop = false, onAddExercise }) {
   const hasDemo = hasExerciseDemoMedia(exercise);
   const videoDemo = isExerciseDemoVideo(exercise);
   return (
@@ -2727,6 +2788,20 @@ function ExercisePreviewModal({ exercise, onClose, onTop = false }) {
       onClose={onClose}
       wide
       className={`${onTop ? "modal-over-picker " : ""}exercise-preview-detail-modal`}
+      headerActions={
+        onAddExercise ? (
+          <button
+            type="button"
+            class="preview-add-exercise-button"
+            aria-label={translateText("Añadir ejercicio")}
+            title={translateText("Añadir ejercicio")}
+            onClick={onAddExercise}
+          >
+            <Icon name="plus" size={15} />
+            <span>{translateText("Añadir ejercicio")}</span>
+          </button>
+        ) : null
+      }
     >
       <div class="exercise-preview-modal">
         <div class="exercise-preview-heading">
@@ -3122,6 +3197,7 @@ function TrainingPage({
   onDeleteRoutine,
   onDeleteRoutineGroup,
   onStartRoutine,
+  onStartFreeWorkout,
   onImportFile,
   requestedSection,
 }) {
@@ -3137,10 +3213,11 @@ function TrainingPage({
   const routineImport = useRef(null);
   const exerciseImport = useRef(null);
   const muscleFilters = getExerciseMuscleFilters(exercises);
-  const filtered = exercises.filter(
-    (exercise) =>
-      exerciseMatchesMuscleFilter(exercise, filter) &&
-      matchesSearchQuery(query, exerciseSearchValues(exercise)),
+  const filtered = searchExercises(
+    query,
+    exercises.filter((exercise) =>
+      exerciseMatchesMuscleFilter(exercise, filter),
+    ),
   );
   const visibleExercises = filtered.slice(0, visibleCount);
   const routineGroupNames = mergeRoutineGroups(
@@ -3261,30 +3338,6 @@ function TrainingPage({
           )}
         </div>
       </section>
-      <section class="training-summary">
-        <div>
-          <span class="summary-icon">
-            <Icon name="calendar" size={18} />
-          </span>
-          <div>
-            <strong>{routines.length} rutinas</strong>
-            <span>creadas por ti</span>
-          </div>
-        </div>
-        <div class="summary-divider" />
-        <div>
-          <span class="summary-icon purple">
-            <Icon name="dumbbell" size={18} />
-          </span>
-          <div>
-            <strong>{exercises.length} ejercicios</strong>
-            <span>con guía visual</span>
-          </div>
-        </div>
-        <div class="summary-focus">
-          <span class="pulse-dot" /> TU BIBLIOTECA PERSONAL
-        </div>
-      </section>
       <div class="training-tabs">
         <button
           type="button"
@@ -3305,6 +3358,15 @@ function TrainingPage({
       </div>
       {section === "routines" ? (
         <section class="routine-list-section">
+          <Button
+            type="button"
+            className="routine-free-workout"
+            title="Entrenamiento libre"
+            aria-label="Entrenamiento libre"
+            onClick={onStartFreeWorkout}
+          >
+            <Icon name="play" size={15} /> Entrenamiento libre
+          </Button>
           {routines.length || routineGroupNames.length ? (
             routineGroupsToShow.map((group, index) => (
               <RoutineGroupSection
@@ -3589,10 +3651,11 @@ function RoutineDetail({
     0,
   );
   const muscleFilters = getExerciseMuscleFilters(exercises);
-  const availableExercises = exercises.filter(
-    (exercise) =>
-      exerciseMatchesMuscleFilter(exercise, muscleFilter) &&
-      matchesSearchQuery(query, exerciseSearchValues(exercise)),
+  const availableExercises = searchExercises(
+    query,
+    exercises.filter((exercise) =>
+      exerciseMatchesMuscleFilter(exercise, muscleFilter),
+    ),
   );
   const matches = availableExercises.slice(0, pickerCount);
   const routineSettings = routine.exerciseSettings || {};
@@ -4727,6 +4790,12 @@ function ProfilePage({
   onAiEnabled,
   geminiApiKey,
   onGeminiApiKey,
+  aiProvider,
+  onAiProvider,
+  freeLlmUrl,
+  onFreeLlmUrl,
+  freeLlmKey,
+  onFreeLlmKey,
   useGeminiNano,
   onUseGeminiNano,
   geminiNanoCompatible,
@@ -4761,10 +4830,9 @@ function ProfilePage({
   highResolutionProgressPhotos,
   onHighResolutionProgressPhotos,
 }) {
-  const avatarInput = useRef(null);
   const backupInput = useRef(null);
-  const displayName = name.trim();
   const [geminiKeyCheck, setGeminiKeyCheck] = useState("idle");
+  const [freeLlmCheck, setFreeLlmCheck] = useState("idle");
   const [waterGoalDraft, setWaterGoalDraft] = useState(String(waterGoal));
   const [kcalGoalDraft, setKcalGoalDraft] = useState(String(kcalGoal));
   const verifyGeminiApiKey = async () => {
@@ -4783,6 +4851,28 @@ function ProfilePage({
       else setGeminiKeyCheck("unavailable");
     } catch {
       setGeminiKeyCheck("network_error");
+    }
+  };
+  const verifyFreeLlmApiKey = async () => {
+    const base = normalizeFreeLlmBaseUrl(freeLlmUrl);
+    const apiKey = String(freeLlmKey || "").trim();
+    if (!base) {
+      setFreeLlmCheck("invalid_url");
+      return;
+    }
+    if (!apiKey || freeLlmCheck === "checking") return;
+    setFreeLlmCheck("checking");
+    try {
+      const response = await freeLlmRequest(`${base}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      });
+      if (response.ok) setFreeLlmCheck("valid");
+      else if (response.status === 401 || response.status === 403) setFreeLlmCheck("invalid");
+      else if (response.status === 404) setFreeLlmCheck("not_found");
+      else if (response.status === 429) setFreeLlmCheck("rate_limited");
+      else setFreeLlmCheck("unavailable");
+    } catch {
+      setFreeLlmCheck("network_error");
     }
   };
   useEffect(() => setWaterGoalDraft(String(waterGoal)), [waterGoal]);
@@ -4859,17 +4949,10 @@ function ProfilePage({
   return (
     <div class="page-grid profile-page">
       <section class="profile-header">
-        <Avatar
-          name={displayName}
-          src={avatar}
-          className="profile-avatar"
-          fireDays={weeklyGoalStats.currentWeekDays}
-        />
         <div class="profile-identity">
           <div class="eyebrow">TU ESPACIO</div>
           <h1>
-            {displayName || "Perfil"}
-            <span class="welcome-dot">.</span>
+            Perfil<span class="welcome-dot">.</span>
           </h1>
           <p>Tu entrenamiento, tus registros y tus preferencias.</p>
         </div>
@@ -5181,65 +5264,6 @@ function ProfilePage({
           />
           <SettingsSectionLabel
             first
-            id="profile-settings"
-            label="TU PERFIL"
-            description="Foto y nombre que identifican tu actividad en este dispositivo."
-          />
-          <div class="profile-settings-card">
-            <div class="settings-avatar-wrap">
-              <Avatar name={name} src={avatar} className="settings-avatar" />
-              <button
-                type="button"
-                class="profile-avatar-upload"
-                title={avatar ? "Cambiar foto" : "Añadir foto"}
-                aria-label={avatar ? "Cambiar foto" : "Añadir foto"}
-                onClick={() => avatarInput.current?.click()}
-              >
-                <Icon name="upload" size={15} />
-              </button>
-            </div>
-            <input
-              ref={avatarInput}
-              class="visually-hidden"
-              type="file"
-              accept="image/*"
-              aria-label="Subir foto de perfil"
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0];
-                if (file) onAvatarFile(file);
-                event.currentTarget.value = "";
-              }}
-            />
-            <div class="profile-settings-fields">
-              <div class="profile-name-row">
-                <label>
-                  Nombre de usuario
-                  <input
-                    type="text"
-                    maxlength="32"
-                    value={name}
-                    onInput={(event) => onName(event.currentTarget.value)}
-                    placeholder="Usuario"
-                  />
-                </label>
-                {avatar && (
-                  <button
-                    type="button"
-                    class="profile-photo-delete icon-button danger"
-                    title="Quitar foto"
-                    aria-label="Quitar foto"
-                    onClick={() => onAvatar(null)}
-                  >
-                    <Icon name="trash" size={15} />
-                  </button>
-                )}
-              </div>
-              <span class="setting-hint">
-                La foto se guarda localmente y puedes cambiarla cuando quieras.
-              </span>
-            </div>
-          </div>
-          <SettingsSectionLabel
             label="INICIO"
             description="Elige qué secciones aparecen y cómo se ordenan."
           />
@@ -5764,6 +5788,101 @@ function ProfilePage({
             {aiEnabled && (
               <div class="ai-setting-details">
                 <label class="ai-api-key-field">
+                  <span>{translateText("Proveedor de IA")}</span>
+                  <select
+                    value={aiProvider}
+                    onChange={(event) => {
+                      onAiProvider(event.currentTarget.value);
+                      setGeminiKeyCheck("idle");
+                      setFreeLlmCheck("idle");
+                    }}
+                  >
+                    <option value="gemini">Gemini API</option>
+                    <option value="freellm">FreeLLMAPI</option>
+                  </select>
+                  <small>
+                    {translateText("Elige dónde se procesan las consultas del asistente.")}
+                  </small>
+                </label>
+                {aiProvider === "freellm" ? (
+                  <>
+                    <label class="ai-api-key-field">
+                      <span>{translateText("URL de FreeLLMAPI")}</span>
+                      <input
+                        type="url"
+                        value={freeLlmUrl}
+                        onInput={(event) => {
+                          onFreeLlmUrl(event.currentTarget.value);
+                          setFreeLlmCheck("idle");
+                        }}
+                        placeholder="http://localhost:3001/v1"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck={false}
+                      />
+                      <small>
+                        {translateText("Dirección del servidor OpenAI compatible. Si no indicas ruta, se usa /v1.")}
+                      </small>
+                    </label>
+                    <label class="ai-api-key-field">
+                      <span>{translateText("Clave de API de FreeLLMAPI")}</span>
+                      <input
+                        type="password"
+                        value={freeLlmKey}
+                        onInput={(event) => {
+                          onFreeLlmKey(event.currentTarget.value);
+                          setFreeLlmCheck("idle");
+                        }}
+                        placeholder="freellmapi-…"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck={false}
+                      />
+                      <small>
+                        {translateText("La URL y la clave se guardan en este dispositivo. El servidor que indiques recibe tus consultas, imágenes y contexto de entrenamiento.")}
+                      </small>
+                    </label>
+                    <div class="ai-api-key-actions">
+                      <a
+                        href="https://github.com/tashfeenahmed/freellmapi"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {translateText("Abrir FreeLLMAPI en GitHub")}
+                        <Icon name="external" size={13} />
+                      </a>
+                      <button
+                        type="button"
+                        class="ai-key-check-button"
+                        onClick={verifyFreeLlmApiKey}
+                        disabled={!String(freeLlmUrl || "").trim() || !String(freeLlmKey || "").trim() || freeLlmCheck === "checking"}
+                      >
+                        {freeLlmCheck === "checking"
+                          ? translateText("Verificando conexión…")
+                          : translateText("Verificar conexión")}
+                      </button>
+                    </div>
+                    {freeLlmCheck !== "idle" && freeLlmCheck !== "checking" && (
+                      <small
+                        class={`ai-key-check-status ${freeLlmCheck === "valid" ? "is-valid" : "is-error"}`}
+                        role="status"
+                        aria-live="polite"
+                      >
+                        {translateText({
+                          valid: "La conexión es correcta y la clave es válida.",
+                          invalid: "La clave no es válida o el servidor la rechaza.",
+                          invalid_url: "La URL de FreeLLMAPI no es válida. Usa una dirección que empiece por http:// o https://.",
+                          not_found: "No se encontró el endpoint. Comprueba que la URL termine en /v1.",
+                          rate_limited: "El servidor ha limitado las verificaciones. Inténtalo más tarde.",
+                          network_error: "No se pudo conectar con la URL. Comprueba la dirección y la conexión.",
+                          unavailable: "El servidor no pudo verificar la conexión ahora mismo.",
+                        }[freeLlmCheck])}
+                      </small>
+                    )}
+                  </>
+                ) : (
+                  <>
+                <label class="ai-api-key-field">
                   <span>{translateText("Clave de API de Gemini")}</span>
                   <input
                     type="password"
@@ -5839,6 +5958,8 @@ function ProfilePage({
                     </small>
                   </span>
                 </label>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -8109,6 +8230,114 @@ async function generateGeminiApi(apiKey, prompt, imageBase64) {
   throw new Error(translateText("Gemini API está temporalmente saturada (503). La app reintentó la solicitud; vuelve a probar en un momento."));
 }
 
+function normalizeFreeLlmBaseUrl(value) {
+  let raw = String(value || "").trim();
+  if (!raw) return "";
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = `http://${raw}`;
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    return "";
+  }
+  if (!["http:", "https:"].includes(url.protocol)) return "";
+  const path = url.pathname
+    .replace(/\/+$/, "")
+    .replace(/\/chat\/completions$/i, "");
+  return `${url.origin}${path || "/v1"}`;
+}
+
+async function freeLlmRequest(url, { method = "GET", headers = {}, body } = {}) {
+  if (Capacitor.getPlatform() !== "web") {
+    const response = await CapacitorHttp.request({
+      url,
+      method,
+      headers,
+      data: body,
+      connectTimeout: 20000,
+      readTimeout: 120000,
+    });
+    let payload = response.data;
+    if (typeof payload === "string") {
+      try {
+        payload = JSON.parse(payload);
+      } catch {
+        payload = {};
+      }
+    }
+    return {
+      ok: response.status >= 200 && response.status < 300,
+      status: Number(response.status) || 0,
+      payload: payload && typeof payload === "object" ? payload : {},
+    };
+  }
+  const response = await fetch(url, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return {
+    ok: response.ok,
+    status: response.status,
+    payload: await response.json().catch(() => ({})),
+  };
+}
+
+async function generateFreeLlmApi(baseUrl, apiKey, prompt, imageBase64) {
+  const base = normalizeFreeLlmBaseUrl(baseUrl);
+  if (!base)
+    throw new Error(translateText("La URL de FreeLLMAPI no es válida. Usa una dirección que empiece por http:// o https://."));
+  const content = imageBase64
+    ? [
+        { type: "text", text: prompt },
+        {
+          type: "image_url",
+          image_url: { url: `data:image/jpeg;base64,${imageBase64}` },
+        },
+      ]
+    : prompt;
+  let result;
+  try {
+    result = await freeLlmRequest(`${base}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: {
+        model: "auto",
+        messages: [{ role: "user", content }],
+        temperature: 0.25,
+        stream: false,
+      },
+    });
+  } catch {
+    throw new Error(translateText("No se pudo conectar con FreeLLMAPI. Comprueba la URL y la conexión."));
+  }
+  const { payload } = result;
+  if (!result.ok) {
+    const detail = assistantPlainText(payload?.error?.message || payload?.message, 180);
+    throw new Error(
+      `${translateText(
+        result.status === 401 || result.status === 403
+          ? "La clave de FreeLLMAPI no es válida o no tiene acceso al servidor."
+          : result.status === 404
+            ? "FreeLLMAPI no encontró el endpoint. Comprueba la URL (debe terminar en /v1)."
+            : result.status === 429
+              ? "FreeLLMAPI ha alcanzado el límite de solicitudes. Inténtalo más tarde."
+              : "FreeLLMAPI no pudo completar la solicitud.",
+      )}${detail ? ` (${detail})` : ""}`,
+    );
+  }
+  const rawContent = payload?.choices?.[0]?.message?.content;
+  const text = (Array.isArray(rawContent)
+    ? rawContent.map((part) => (typeof part === "string" ? part : part?.text || "")).join("")
+    : String(rawContent || "")
+  ).trim();
+  if (!text) throw new Error(translateText("FreeLLMAPI no devolvió una respuesta."));
+  return text;
+}
+
 function GeminiRoutineProposal({
   routines,
   editing,
@@ -8203,6 +8432,9 @@ function GeminiAssistantModal({
   language,
   useGeminiNano,
   geminiApiKey,
+  aiProvider,
+  freeLlmUrl,
+  freeLlmKey,
   onClose,
   onSaveRoutines,
   onCreateExercise,
@@ -8376,6 +8608,9 @@ function GeminiAssistantModal({
     }
   };
 
+  const usingFreeLlm = aiProvider === "freellm";
+  const freeLlmReady =
+    Boolean(String(freeLlmUrl || "").trim()) && Boolean(String(freeLlmKey || "").trim());
   const assistantStatusText = useGeminiNano ? ({
     checking: "Comprobando Gemini Nano…",
     available: "Disponible en este dispositivo",
@@ -8385,15 +8620,21 @@ function GeminiAssistantModal({
     unavailable: "Gemini Nano no está disponible en este dispositivo",
     unsupported: "Gemini Nano solo está disponible en Android compatible",
   }[status] || "Gemini Nano no está disponible en este dispositivo")
-    : geminiApiKey.trim()
-      ? "Conectado a Gemini API"
-      : "Falta configurar la clave de API";
+    : usingFreeLlm
+      ? freeLlmReady
+        ? "Conectado a FreeLLMAPI"
+        : "Falta configurar la URL o la clave de API"
+      : geminiApiKey.trim()
+        ? "Conectado a Gemini API"
+        : "Falta configurar la clave de API";
   const assistantReady = useGeminiNano
     ? status === "available"
-    : Boolean(geminiApiKey.trim());
+    : usingFreeLlm
+      ? freeLlmReady
+      : Boolean(geminiApiKey.trim());
   const displayStatus = useGeminiNano
     ? status
-    : geminiApiKey.trim() ? "available" : "missing-key";
+    : assistantReady ? "available" : "missing-key";
 
   const downloadModel = async () => {
     setDownloading(true);
@@ -8637,11 +8878,18 @@ function GeminiAssistantModal({
         }
         responseText = response.text;
       } else {
-        responseText = await generateGeminiApi(
-          geminiApiKey.trim(),
-          makePrompt(mode, question, Boolean(image)),
-          image?.imageBase64,
-        );
+        responseText = usingFreeLlm
+          ? await generateFreeLlmApi(
+              freeLlmUrl.trim(),
+              freeLlmKey.trim(),
+              makePrompt(mode, question, Boolean(image)),
+              image?.imageBase64,
+            )
+          : await generateGeminiApi(
+              geminiApiKey.trim(),
+              makePrompt(mode, question, Boolean(image)),
+              image?.imageBase64,
+            );
       }
       const decoded = parseAssistantJson(responseText);
       const reply = assistantPlainText(decoded.reply, 700) || assistantPlainText(responseText, 700);
@@ -8816,12 +9064,6 @@ function GeminiAssistantModal({
       title="ProFit AI"
       headerActions={(
         <div class="gemini-modal-actions">
-          <button type="button" class="gemini-modal-new-chat" title={translateText("Nuevo chat")} aria-label={translateText("Nuevo chat")} onClick={createChat}>
-            <Icon name="plus" size={17} />
-          </button>
-          <button type="button" class="gemini-chat-delete-current" title={translateText("Eliminar chat")} aria-label={translateText("Eliminar chat")} onClick={() => activeChat && requestDeleteChat(activeChat.id)} disabled={!activeChat}>
-            <Icon name="trash" size={15} />
-          </button>
           <span class={`gemini-status gemini-status-${displayStatus}`}>
             <i />{translateText(assistantStatusText)}
           </span>
@@ -8838,6 +9080,9 @@ function GeminiAssistantModal({
           <div class="gemini-sidebar-brand">
             <span class="gemini-sidebar-mark"><Icon name="sparkles" size={17} /></span>
             <strong>ProFit AI</strong>
+            <button type="button" class="gemini-chat-delete-current" title={translateText("Eliminar chat")} aria-label={translateText("Eliminar chat")} onClick={() => activeChat && requestDeleteChat(activeChat.id)} disabled={!activeChat}>
+              <Icon name="trash" size={15} />
+            </button>
           </div>
           <button type="button" class="gemini-new-chat" onClick={createChat}>
             <Icon name="plus" size={17} />
@@ -8865,7 +9110,6 @@ function GeminiAssistantModal({
           <button type="button" class="gemini-sidebar-toggle" title={translateText("Historial de chats")} aria-label={translateText("Historial de chats")} aria-expanded={historyOpen} onClick={() => setHistoryOpen((value) => !value)}>
             <Icon name="menu" size={18} />
           </button>
-          <span class="gemini-assistant-mark"><Icon name="sparkles" size={21} /></span>
           <div class="gemini-assistant-title">
             {editingChatId === activeChat?.id ? (
               <div class="gemini-chat-title-edit">
@@ -8925,10 +9169,12 @@ function GeminiAssistantModal({
             <button type="button" class="text-button" onClick={refreshStatus}>{translateText("Volver a comprobar")}</button>
           </div>
         )}
-        {!useGeminiNano && !geminiApiKey.trim() && (
+        {!useGeminiNano && !assistantReady && (
           <div class="gemini-unavailable-note">
             <Icon name="info" size={16} />
-            <span>{translateText("Añade una clave de Gemini API en Perfil para usar el asistente.")}</span>
+            <span>{translateText(usingFreeLlm
+              ? "Añade la URL y la clave de FreeLLMAPI en Perfil para usar el asistente."
+              : "Añade una clave de Gemini API en Perfil para usar el asistente.")}</span>
             <button type="button" class="text-button" onClick={() => { onClose(); onNavigate("profile"); }}>
               {translateText("Abrir Perfil")}
             </button>
@@ -8941,7 +9187,7 @@ function GeminiAssistantModal({
               <strong>{translateText("¿Qué quieres hacer?")}</strong>
               <p>{translateText("Puedo proponerte una rutina, estimar las calorías de una comida o ayudarte a encontrar una función de ProFit.")}</p>
               <div class="gemini-suggestions">
-                <button type="button" onClick={() => setInput(translateText("Crea una rutina de 3 días para todo el cuerpo."))}>
+                <button type="button" class="gemini-suggestion-media" onClick={() => setInput(translateText("Crea una rutina de 3 días para todo el cuerpo."))}>
                   <Icon name="dumbbell" size={15} />{translateText("Crear rutina")}
                 </button>
                 <button type="button" class="gemini-suggestion-media" onClick={() => imageInput.current?.click()}>
@@ -8950,7 +9196,7 @@ function GeminiAssistantModal({
                 <button type="button" class="gemini-suggestion-media" onClick={() => cameraInput.current?.click()}>
                   <Icon name="camera" size={15} />{translateText("Hacer foto")}
                 </button>
-                <button type="button" onClick={() => setInput(translateText("¿Qué puedo hacer en ProFit?"))}>
+                <button type="button" class="gemini-suggestion-media" onClick={() => setInput(translateText("¿Qué puedo hacer en ProFit?"))}>
                   <Icon name="search" size={15} />{translateText("Consultar la app")}
                 </button>
               </div>
@@ -9063,7 +9309,9 @@ function GeminiAssistantModal({
           </form>
           <small class="gemini-privacy-note"><Icon name="lock" size={12} />{translateText(useGeminiNano
             ? "Gemini Nano procesa la consulta y la foto en este dispositivo; no se envían a Google."
-            : "El modo API envía a Google Gemini tu consulta, la imagen y el contexto de entrenamiento.")}</small>
+            : usingFreeLlm
+              ? "El modo FreeLLMAPI envía tu consulta, la imagen y el contexto de entrenamiento al servidor que indiques."
+              : "El modo API envía a Google Gemini tu consulta, la imagen y el contexto de entrenamiento.")}</small>
         </div>
         </div>
       </section>
@@ -10996,6 +11244,7 @@ function WorkoutModal({
   onCancel,
   onFinish,
   unit,
+  bodyWeightKg,
   nativeNotificationAvailable,
 }) {
   const startTime = session.startedAt;
@@ -11008,6 +11257,7 @@ function WorkoutModal({
         sets: storedDraft.sets || {},
         linkedSetFields: storedDraft.linkedSetFields || {},
         additionalWeightEnabled: storedDraft.additionalWeightEnabled || {},
+        weightOverrides: storedDraft.weightOverrides || {},
         setCounts: storedDraft.setCounts || {},
         restSeconds: storedDraft.restSeconds || {},
         ignoreRests: Boolean(storedDraft.ignoreRests),
@@ -11039,6 +11289,31 @@ function WorkoutModal({
   const [additionalWeightEnabled, setAdditionalWeightEnabled] = useState(() =>
     draftMatches ? savedDraft.additionalWeightEnabled || {} : {},
   );
+  const [weightOverrides, setWeightOverrides] = useState(() =>
+    draftMatches ? savedDraft.weightOverrides || {} : {},
+  );
+  const displayBodyWeight = Math.max(0, kgToUnit(Number(bodyWeightKg) || 0, unit));
+  const weightStateFor = (exercise) => {
+    const override = weightOverrides[exercise.id] || {};
+    const tracksWeight = exerciseTracksWeight(exercise);
+    const bodyweightExercise =
+      normalizeSearchText(exercise.equipment) === "peso corporal";
+    const additional = Boolean(additionalWeightEnabled[exercise.id]);
+    const showManual =
+      (tracksWeight && !override.weightHidden) ||
+      (!tracksWeight && additional);
+    const showBody =
+      (override.addBody ?? (bodyweightExercise && !tracksWeight)) &&
+      displayBodyWeight > 0;
+    return {
+      tracksWeight,
+      bodyweightExercise,
+      additional,
+      showManual,
+      showBody,
+      tracksSessionWeight: showManual || showBody,
+    };
+  };
   const [sets, setSets] = useState(() => (draftMatches ? savedDraft.sets : {}));
   const [linkedSetFields, setLinkedSetFields] = useState(() =>
     draftMatches ? savedDraft.linkedSetFields || {} : {},
@@ -11145,6 +11420,18 @@ function WorkoutModal({
   const [pickerMode, setPickerMode] = useState(null);
   const [replaceIndex, setReplaceIndex] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [sessionView, setSessionView] = useState(() =>
+    loadJson("profit-session-view", "list") === "carousel" ? "carousel" : "list",
+  );
+  useEffect(() => {
+    localStorage.setItem("profit-session-view", JSON.stringify(sessionView));
+  }, [sessionView]);
+  const carouselListRef = useRef(null);
+  const carouselDrag = useRef(null);
+  const carouselDragged = useRef(false);
+  const carouselWheelTimer = useRef(null);
+  const carouselAnimation = useRef(null);
+  const carouselSuppressClick = useRef(false);
   const lastPerformance = useMemo(() => {
     const latest = {};
     [...(workouts || [])]
@@ -11237,7 +11524,10 @@ function WorkoutModal({
       return true;
     });
     if (!newlyExpired.length) return;
-    playRestFinishedSound();
+    // On Android the native alarm plays the sound, so it also works in background.
+    const nativeRestSound =
+      Capacitor.getPlatform() === "android" && nativeNotificationAvailable;
+    if (!nativeRestSound) playRestFinishedSound();
     const expiredTimes = new Map(newlyExpired);
     setRestEndsAt((current) => {
       let changed = false;
@@ -11254,7 +11544,14 @@ function WorkoutModal({
       setRestAutoPausedWorkout(false);
       onResume();
     }
-  }, [now, restEndsAt, restAutoPausedWorkout, session.paused, onResume]);
+  }, [
+    now,
+    restEndsAt,
+    restAutoPausedWorkout,
+    session.paused,
+    onResume,
+    nativeNotificationAvailable,
+  ]);
   useEffect(() => {
     localStorage.setItem(
       "profit-active-draft",
@@ -11264,6 +11561,7 @@ function WorkoutModal({
         sets,
         linkedSetFields,
         additionalWeightEnabled,
+        weightOverrides,
         setCounts,
         restSeconds,
         ignoreRests,
@@ -11280,6 +11578,7 @@ function WorkoutModal({
     sets,
     linkedSetFields,
     additionalWeightEnabled,
+    weightOverrides,
     setCounts,
     restSeconds,
     ignoreRests,
@@ -11322,20 +11621,25 @@ function WorkoutModal({
     if (incompleteExerciseCount !== null) playWarningSound();
   }, [incompleteExerciseCount]);
   const pickerMuscles = getExerciseMuscleFilters(exercises);
-  const filteredPickerExercises = exercises.filter(
-    (exercise) =>
-      (!selected.includes(exercise.id) ||
-        (pickerMode === "replace" && selected[replaceIndex] === exercise.id)) &&
-      exerciseMatchesMuscleFilter(exercise, pickerMuscle) &&
-      matchesSearchQuery(pickerQuery, exerciseSearchValues(exercise)),
+  const filteredPickerExercises = searchExercises(
+    pickerQuery,
+    exercises.filter(
+      (exercise) =>
+        (!selected.includes(exercise.id) ||
+          (pickerMode === "replace" &&
+            selected[replaceIndex] === exercise.id)) &&
+        exerciseMatchesMuscleFilter(exercise, pickerMuscle),
+    ),
   );
   const shownPickerExercises = filteredPickerExercises.slice(0, pickerCount);
   const parseSessionDecimal = (value) => {
     const parsed = parseLocalizedDecimal(value);
     return Number.isNaN(parsed) ? (String(value ?? "").trim() ? Number.NaN : 0) : parsed;
   };
-  const sessionTracksWeight = (exerciseId, exercise) =>
-    exerciseTracksWeight(exercise) || Boolean(additionalWeightEnabled[exerciseId]);
+  const sessionTracksWeight = (exerciseId, exercise) => {
+    const weightState = weightStateFor(exercise);
+    return weightState.tracksSessionWeight;
+  };
   const update = (exerciseId, index, key, value) => {
     const selectedExercise = exercises.find(
       (exercise) => exercise.id === exerciseId,
@@ -11682,6 +11986,8 @@ function WorkoutModal({
       (id) => Number(restEndsAt[id]) > Date.now(),
     );
     if (!hasRunningRest) return;
+    if (Capacitor.getPlatform() === "android")
+      WorkoutNotification.cancelRestSound().catch(() => {});
     setRestEndsAt((current) =>
       Object.fromEntries(Object.keys(current).map((id) => [id, 0])),
     );
@@ -11689,10 +11995,23 @@ function WorkoutModal({
     setRestAutoPausedWorkout(false);
     if (resumeWorkout) onResume();
   };
+  const scheduleNativeRestSound = (seconds) => {
+    if (Capacitor.getPlatform() !== "android" || seconds <= 0) return;
+    if (loadJson("profit-sounds-muted", false)) return;
+    WorkoutNotification.scheduleRestSound({
+      seconds,
+      language: String(document.documentElement.lang || "es"),
+    }).catch(() => {});
+  };
+  const cancelNativeRestSound = () => {
+    if (Capacitor.getPlatform() !== "android") return;
+    WorkoutNotification.cancelRestSound().catch(() => {});
+  };
   const startRestTimer = (id) => {
     if (ignoreRests) return;
     const seconds = safeRestSeconds(restSeconds[id], 60);
     if (seconds <= 0) return;
+    scheduleNativeRestSound(seconds);
     const resumeWorkoutAfterRest = restAutoPausedWorkout || !session.paused;
     if (!session.paused) onPause(elapsedAt(Date.now()), "resting");
     setRestAutoPausedWorkout(resumeWorkoutAfterRest);
@@ -11704,6 +12023,7 @@ function WorkoutModal({
   };
   const cancelRestTimer = (id) => {
     if (!(Number(restEndsAt[id]) > Date.now())) return;
+    cancelNativeRestSound();
     setRestEndsAt((current) => ({ ...current, [id]: 0 }));
     const resumeWorkout = restAutoPausedWorkout && session.paused;
     setRestAutoPausedWorkout(false);
@@ -11711,8 +12031,10 @@ function WorkoutModal({
   };
   const toggleSessionPause = () => {
     if (session.paused) {
-      if (activeRestId)
+      if (activeRestId) {
+        cancelNativeRestSound();
         setRestEndsAt((current) => ({ ...current, [activeRestId]: 0 }));
+      }
       setRestAutoPausedWorkout(false);
       onResume();
       return;
@@ -11757,6 +12079,11 @@ function WorkoutModal({
       return next;
     });
     setAdditionalWeightEnabled((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+    setWeightOverrides((current) => {
       const next = { ...current };
       delete next[id];
       return next;
@@ -11886,6 +12213,238 @@ function WorkoutModal({
       exercises: entries,
     });
   };
+  const getCarouselCards = (list) =>
+    Array.from(list.querySelectorAll(":scope > .session-entry"));
+  const getCarouselStep = (list) => {
+    const cards = getCarouselCards(list);
+    if (!cards.length) return list.clientWidth;
+    if (cards.length > 1)
+      return (
+        cards[1].getBoundingClientRect().left -
+        cards[0].getBoundingClientRect().left
+      );
+    return cards[0].getBoundingClientRect().width;
+  };
+  const getCarouselIndex = (list) => {
+    const cards = getCarouselCards(list);
+    if (!cards.length) return 0;
+    const listRect = list.getBoundingClientRect();
+    let best = 0;
+    let bestDistance = Infinity;
+    cards.forEach((card, index) => {
+      const cardLeft =
+        card.getBoundingClientRect().left - listRect.left + list.scrollLeft;
+      const distance = Math.abs(cardLeft - list.scrollLeft);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = index;
+      }
+    });
+    return best;
+  };
+  const animateCarouselToCard = (list, index) => {
+    const cards = getCarouselCards(list);
+    if (!cards.length) return;
+    const clamped = Math.max(0, Math.min(cards.length - 1, index));
+    const card = cards[clamped];
+    const listRect = list.getBoundingClientRect();
+    const left =
+      card.getBoundingClientRect().left - listRect.left + list.scrollLeft;
+    const maxScroll = Math.max(0, list.scrollWidth - list.clientWidth);
+    const target = Math.min(Math.max(0, left), maxScroll);
+    if (carouselAnimation.current)
+      cancelAnimationFrame(carouselAnimation.current);
+    const start = list.scrollLeft;
+    const distance = target - start;
+    if (Math.abs(distance) < 1) {
+      list.scrollLeft = target;
+      return;
+    }
+    const startedAt = performance.now();
+    const duration = Math.min(320, Math.max(170, Math.abs(distance) * 0.65));
+    const step = (now) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      list.scrollLeft = start + distance * eased;
+      if (progress < 1) {
+        carouselAnimation.current = requestAnimationFrame(step);
+      } else {
+        carouselAnimation.current = null;
+        list.scrollLeft = target;
+      }
+    };
+    carouselAnimation.current = requestAnimationFrame(step);
+  };
+  const beginCarouselDrag = (event) => {
+    carouselDragged.current = false;
+    if (sessionView !== "carousel") return;
+    if (event.pointerType === "touch") return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const list = event.currentTarget;
+    if (carouselAnimation.current) {
+      cancelAnimationFrame(carouselAnimation.current);
+      carouselAnimation.current = null;
+    }
+    carouselDrag.current = {
+      pointerId: event.pointerId,
+      pointerType: event.pointerType,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      scrollLeft: list.scrollLeft,
+      startIndex: getCarouselIndex(list),
+      captured: false,
+    };
+  };
+  const moveCarouselDrag = (event) => {
+    const drag = carouselDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.captured) {
+      const threshold = drag.pointerType === "touch" ? 8 : 5;
+      if (Math.abs(dx) < threshold) return;
+      if (drag.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) {
+        carouselDrag.current = null;
+        return;
+      }
+      drag.captured = true;
+      carouselDragged.current = true;
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+    event.currentTarget.scrollLeft = drag.scrollLeft - dx;
+  };
+  const endCarouselDrag = (event) => {
+    const drag = carouselDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    carouselDrag.current = null;
+    if (!drag.captured) return;
+    const list = event.currentTarget;
+    const dx = drag.lastX - drag.startX;
+    const step = getCarouselStep(list);
+    const swipeThreshold = Math.max(18, Math.min(32, step * 0.08));
+    const cardCount = getCarouselCards(list).length;
+    let targetIndex = drag.startIndex;
+    if (Math.abs(dx) >= swipeThreshold) {
+      const direction = dx < 0 ? 1 : -1;
+      const stepsMoved = step > 0 ? Math.max(1, Math.round(Math.abs(dx) / step)) : 1;
+      targetIndex = Math.max(
+        0,
+        Math.min(cardCount - 1, drag.startIndex + direction * stepsMoved),
+      );
+    }
+    animateCarouselToCard(list, targetIndex);
+  };
+  const blockClickAfterCarouselDrag = (event) => {
+    const suppress = carouselSuppressClick.current || carouselDragged.current;
+    carouselSuppressClick.current = false;
+    carouselDragged.current = false;
+    if (!suppress) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const scrollCarouselWheel = (event) => {
+    if (sessionView !== "carousel") return;
+    const list = event.currentTarget;
+    if (carouselAnimation.current) {
+      cancelAnimationFrame(carouselAnimation.current);
+      carouselAnimation.current = null;
+    }
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      list.scrollLeft += event.deltaY;
+    }
+    if (carouselWheelTimer.current) clearTimeout(carouselWheelTimer.current);
+    carouselWheelTimer.current = setTimeout(() => {
+      carouselWheelTimer.current = null;
+      if (list.isConnected) {
+        animateCarouselToCard(list, getCarouselIndex(list));
+      }
+    }, 140);
+  };
+  useEffect(() => {
+    if (sessionView !== "carousel") return;
+    const list = carouselListRef.current;
+    if (!list) return;
+    let touch = null;
+    const onTouchStart = (event) => {
+      carouselSuppressClick.current = false;
+      if (carouselAnimation.current) {
+        cancelAnimationFrame(carouselAnimation.current);
+        carouselAnimation.current = null;
+      }
+      if (event.touches.length !== 1) {
+        touch = null;
+        return;
+      }
+      const point = event.touches[0];
+      touch = {
+        startX: point.clientX,
+        startY: point.clientY,
+        lastX: point.clientX,
+        lastY: point.clientY,
+        scrollLeft: list.scrollLeft,
+        startIndex: getCarouselIndex(list),
+        horizontal: false,
+      };
+    };
+    const onTouchMove = (event) => {
+      if (!touch || event.touches.length !== 1) return;
+      const point = event.touches[0];
+      const dx = point.clientX - touch.startX;
+      const dy = point.clientY - touch.startY;
+      touch.lastX = point.clientX;
+      touch.lastY = point.clientY;
+      if (!touch.horizontal) {
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        if (absX < 8 && absY < 8) return;
+        if (absY > absX) {
+          touch = null;
+          return;
+        }
+        touch.horizontal = true;
+      }
+      if (event.cancelable) event.preventDefault();
+      list.scrollLeft = touch.scrollLeft - dx;
+    };
+    const onTouchEnd = () => {
+      const current = touch;
+      touch = null;
+      if (!current || !current.horizontal) return;
+      carouselSuppressClick.current = true;
+      const dx = current.lastX - current.startX;
+      const step = getCarouselStep(list);
+      const swipeThreshold = Math.max(18, Math.min(32, step * 0.08));
+      const cardCount = getCarouselCards(list).length;
+      let targetIndex = current.startIndex;
+      if (Math.abs(dx) >= swipeThreshold) {
+        const direction = dx < 0 ? 1 : -1;
+        const stepsMoved =
+          step > 0 ? Math.max(1, Math.round(Math.abs(dx) / step)) : 1;
+        targetIndex = Math.max(
+          0,
+          Math.min(cardCount - 1, current.startIndex + direction * stepsMoved),
+        );
+      }
+      animateCarouselToCard(list, targetIndex);
+    };
+    const onTouchCancel = () => {
+      touch = null;
+    };
+    list.addEventListener("touchstart", onTouchStart, { passive: true });
+    list.addEventListener("touchmove", onTouchMove, { passive: false });
+    list.addEventListener("touchend", onTouchEnd, { passive: true });
+    list.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    return () => {
+      list.removeEventListener("touchstart", onTouchStart);
+      list.removeEventListener("touchmove", onTouchMove);
+      list.removeEventListener("touchend", onTouchEnd);
+      list.removeEventListener("touchcancel", onTouchCancel);
+    };
+  }, [sessionView, selected.length]);
   const resizeSessionComment = (textarea) => {
     if (!textarea) return;
     const maxHeight = 148;
@@ -11933,6 +12492,40 @@ function WorkoutModal({
                     )}
 
                     <div class="session-primary-actions">
+                      <button
+                        type="button"
+                        class={`session-top-tool session-view-toggle ${sessionView === "carousel" ? "active" : ""}`}
+                        aria-label={
+                          sessionView === "carousel"
+                            ? "Ver en lista"
+                            : "Ver en carrusel"
+                        }
+                        title={
+                          sessionView === "carousel"
+                            ? "Ver en lista"
+                            : "Ver en carrusel"
+                        }
+                        aria-pressed={sessionView === "carousel"}
+                        onClick={() =>
+                          setSessionView((current) =>
+                            current === "carousel" ? "list" : "carousel",
+                          )
+                        }
+                      >
+                        <Icon
+                          name={sessionView === "carousel" ? "menu" : "carousel"}
+                          size={16}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        class="session-top-tool session-add-exercise"
+                        aria-label="Añadir ejercicio"
+                        title="Añadir ejercicio"
+                        onClick={() => openPicker("append")}
+                      >
+                        <Icon name="plus" size={17} />
+                      </button>
                       <Button
                         variant={session.paused ? "primary" : "quiet"}
                         className="session-pause-button"
@@ -11957,7 +12550,7 @@ function WorkoutModal({
                         title={translateText("Ignorar descansos")}
                         onClick={() => changeIgnoreRests(!ignoreRests)}
                       >
-                        <Icon name="clockOff" size={17} />
+                        <Icon name="skipForward" size={16} />
                       </button>
 
                       <button
@@ -12038,16 +12631,38 @@ function WorkoutModal({
               </div>
 
               {selected.length ? (
-                <div class="session-entry-list">
+                <div
+                  ref={carouselListRef}
+                  class={`session-entry-list ${sessionView === "carousel" ? "is-carousel" : ""}`}
+                  onPointerDown={beginCarouselDrag}
+                  onPointerMove={moveCarouselDrag}
+                  onPointerUp={endCarouselDrag}
+                  onPointerCancel={endCarouselDrag}
+                  onClickCapture={blockClickAfterCarouselDrag}
+                  onWheel={scrollCarouselWheel}
+                >
                   {selected.map((id) => {
                     const exercise = exercises.find((item) => item.id === id);
                     if (!exercise) return null;
 
                     const tracksSets = exerciseTracksSets(exercise);
                     const tracksReps = exerciseTracksReps(exercise);
-                    const tracksWeight = exerciseTracksWeight(exercise);
-                    const tracksAdditionalWeight = Boolean(additionalWeightEnabled[id]);
-                    const tracksSessionWeight = tracksWeight || tracksAdditionalWeight;
+                    const weightState = weightStateFor(exercise);
+                    const {
+                      tracksWeight,
+                      bodyweightExercise,
+                      showManual,
+                      showBody,
+                      tracksSessionWeight,
+                    } = weightState;
+                    const tracksAdditionalWeight = weightState.additional;
+                    const weightLabel = tracksAdditionalWeight
+                      ? translateText("Peso adicional")
+                      : !showManual && showBody
+                        ? translateText("Peso corporal")
+                        : showBody
+                          ? translateText("Peso + corporal")
+                          : translateText("Peso");
                     const setCount = tracksSets
                       ? setCounts[id] || exercise.sets || 3
                       : 1;
@@ -12061,6 +12676,12 @@ function WorkoutModal({
                     ).every(Boolean);
                     const trackingClass = `${!tracksSets ? " no-set-track" : ""}${!tracksSessionWeight ? " no-weight-track" : ""}${!tracksReps ? " no-rep-track" : ""}${!tracksSets && !tracksReps ? " has-duration" : ""}`;
                     const index = selected.indexOf(id);
+                    const loggedWeight =
+                      Object.values(sets[id] || {})
+                        .map((row) => parseSessionDecimal(row?.weight))
+                        .find(
+                          (value) => Number.isFinite(value) && value > 0,
+                        ) || 0;
 
                     return (
                       <div class="session-entry" key={id}>
@@ -12068,7 +12689,9 @@ function WorkoutModal({
                           <button
                             type="button"
                             class="session-exercise-preview"
-                            onClick={() => setPreview(exercise)}
+                            onClick={() =>
+                              setPreview({ exercise, source: "session" })
+                            }
                           >
                             <span class="session-entry-visual">
                               {exercise.poster ||
@@ -12108,6 +12731,44 @@ function WorkoutModal({
 
                             {openExerciseOptions === id && (
                               <div class="session-entry-menu">
+                                {tracksWeight && (
+                                  <button
+                                    type="button"
+                                    aria-pressed={!showManual}
+                                    onClick={() => {
+                                      setWeightOverrides((current) => ({
+                                        ...current,
+                                        [id]: {
+                                          ...(current[id] || {}),
+                                          weightHidden: showManual,
+                                        },
+                                      }));
+                                      setOpenExerciseOptions(null);
+                                    }}
+                                  >
+                                    <Icon name={showManual ? "close" : "plus"} size={15} />
+                                    {translateText(showManual ? "Quitar peso" : "Añadir peso")}
+                                  </button>
+                                )}
+                                {!bodyweightExercise && displayBodyWeight > 0 && (
+                                  <button
+                                    type="button"
+                                    aria-pressed={showBody}
+                                    onClick={() => {
+                                      setWeightOverrides((current) => ({
+                                        ...current,
+                                        [id]: {
+                                          ...(current[id] || {}),
+                                          addBody: !showBody,
+                                        },
+                                      }));
+                                      setOpenExerciseOptions(null);
+                                    }}
+                                  >
+                                    <Icon name={showBody ? "check" : "plus"} size={15} />
+                                    {translateText(showBody ? "Quitar peso corporal" : "Añadir peso corporal")}
+                                  </button>
+                                )}
                                 {tracksSets && tracksReps && !tracksWeight && (
                                   <button
                                     type="button"
@@ -12158,61 +12819,92 @@ function WorkoutModal({
                           </span>
                         </div>
 
-                        {routine && tracksReps && targetReps && (
-                          <div class="session-template-target">
-                            <Icon name="edit" size={12} />
-                            <span>
-                              {translateText("Objetivo de la rutina")} ·{" "}
-                              {tracksSets ? `${setCount} × ` : ""}
-                              {targetReps}{" "}
-                              {isTimedPrescription(String(targetReps))
-                                ? "s"
-                                : "reps"}
-                            </span>
-                          </div>
-                        )}
-                        {routine && !tracksSets && !tracksReps && targetMinutes > 0 && (
-                          <div class="session-template-target">
-                            <Icon name="clock" size={12} />
-                            <span>
-                              {translateText("Objetivo de la rutina")} · {targetMinutes} min
-                            </span>
+                        {((routine && tracksReps && targetReps) ||
+                          (routine && !tracksSets && !tracksReps && targetMinutes > 0) ||
+                          tracksSets) && (
+                          <div class="session-prescription-row">
+                            {routine && tracksReps && targetReps && (
+                              <div class="session-template-target">
+                                <Icon name="edit" size={12} />
+                                <span>
+                                  {tracksSets ? `${setCount} × ` : ""}
+                                  {targetReps}{" "}
+                                  {isTimedPrescription(String(targetReps))
+                                    ? "s"
+                                    : "reps"}
+                                </span>
+                              </div>
+                            )}
+                            {routine && !tracksSets && !tracksReps && targetMinutes > 0 && (
+                              <div class="session-template-target">
+                                <Icon name="clock" size={12} />
+                                <span>{targetMinutes} min</span>
+                              </div>
+                            )}
+                            {tracksSets && (
+                              <div class="session-rest-control">
+                                <label>
+                                  <Icon name="clock" size={14} />
+                                  <span>Descanso</span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="3600"
+                                    step="5"
+                                    inputMode="numeric"
+                                    value={String(restSeconds[id] ?? 60)}
+                                    aria-label={`Descanso entre series para ${exercise.name}, en segundos`}
+                                    onInput={(event) => {
+                                      const value = event.currentTarget.value;
+                                      setRestSeconds((current) => ({
+                                        ...current,
+                                        [id]: value,
+                                      }));
+                                      if (Number(restEndsAt[id]) > Date.now())
+                                        cancelRestTimer(id);
+                                    }}
+                                    onBlur={(event) =>
+                                      setRestSeconds((current) => ({
+                                        ...current,
+                                        [id]: safeRestSeconds(
+                                          event.currentTarget.value,
+                                        ),
+                                      }))
+                                    }
+                                  />
+                                  <small>s</small>
+                                </label>
+                              </div>
+                            )}
                           </div>
                         )}
 
-                        {tracksSets && (
-                          <div class="session-rest-control">
-                            <label>
-                              <Icon name="clock" size={14} />
-                              <span>Descanso</span>
-                              <input
-                                type="number"
-                                min="0"
-                                max="3600"
-                                step="5"
-                                inputMode="numeric"
-                                value={String(restSeconds[id] ?? 60)}
-                                aria-label={`Descanso entre series para ${exercise.name}, en segundos`}
-                                onInput={(event) => {
-                                  const value = event.currentTarget.value;
-                                  setRestSeconds((current) => ({
-                                    ...current,
-                                    [id]: value,
-                                  }));
-                                  if (Number(restEndsAt[id]) > Date.now())
-                                    cancelRestTimer(id);
-                                }}
-                                onBlur={(event) =>
-                                  setRestSeconds((current) => ({
-                                    ...current,
-                                    [id]: safeRestSeconds(
-                                      event.currentTarget.value,
-                                    ),
-                                  }))
-                                }
-                              />
-                              <small>s</small>
-                            </label>
+                        {showManual && showBody && (
+                          <div class="session-weight-summary">
+                            {loggedWeight > 0 ? (
+                              <>
+                                <span class="session-weight-summary-manual">
+                                  {formatEditableDecimal(loggedWeight)} {unit}
+                                </span>
+                                <span class="session-weight-summary-plus">+</span>
+                                <span class="session-weight-summary-body">
+                                  {formatEditableDecimal(displayBodyWeight)} {unit}{" "}
+                                  {translateText("Peso corporal")}
+                                </span>
+                                <span class="session-weight-summary-equals">=</span>
+                                <strong class="session-weight-summary-total">
+                                  {formatEditableDecimal(
+                                    loggedWeight + displayBodyWeight,
+                                  )}{" "}
+                                  {unit}
+                                </strong>
+                              </>
+                            ) : (
+                              <span class="session-weight-summary-body">
+                                {translateText("Peso corporal")} +{" "}
+                                {formatEditableDecimal(displayBodyWeight)} {unit}
+                              </span>
+                            )}
                           </div>
                         )}
 
@@ -12283,7 +12975,7 @@ function WorkoutModal({
 
                         <div class={`session-set-head${trackingClass}`}>
                           <span>{tracksSets ? "Serie" : "Actividad"}</span>
-                          {tracksSets && tracksSessionWeight && <span>{translateText(tracksAdditionalWeight && !tracksWeight ? "Peso adicional" : "Peso")} ({unit})</span>}
+                          {tracksSets && tracksSessionWeight && <span>{weightLabel} ({unit})</span>}
                           {tracksReps && (
                             <span>{exerciseValueLabel(exercise)}</span>
                           )}
@@ -12322,27 +13014,33 @@ function WorkoutModal({
                               <span>{tracksSets ? setIndex + 1 : "Hecha"}</span>
 
                               {tracksSets && tracksSessionWeight && (
-                                <>
-                                  <input
-                                    aria-label={`${translateText(tracksAdditionalWeight && !tracksWeight ? "Peso adicional" : "Peso")} serie ${setIndex + 1}`}
-                                    type="text"
-                                    inputMode="decimal"
-                                    placeholder={formatEditableDecimal(previousWeight)}
-                                    value={
-                                      weightValue === 0 || weightValue == null
-                                        ? ""
-                                        : String(weightValue)
-                                    }
-                                    onInput={(event) =>
-                                      update(
-                                        id,
-                                        setIndex,
-                                        "weight",
-                                        event.currentTarget.value,
-                                      )
-                                    }
-                                  />
-                                </>
+                                <div class="session-weight-cell">
+                                  {showManual ? (
+                                    <input
+                                      aria-label={`${weightLabel} serie ${setIndex + 1}`}
+                                      type="text"
+                                      inputMode="decimal"
+                                      placeholder={formatEditableDecimal(previousWeight)}
+                                      value={
+                                        weightValue === 0 || weightValue == null
+                                          ? ""
+                                          : String(weightValue)
+                                      }
+                                      onInput={(event) =>
+                                        update(
+                                          id,
+                                          setIndex,
+                                          "weight",
+                                          event.currentTarget.value,
+                                        )
+                                      }
+                                    />
+                                  ) : (
+                                    <span class="session-weight-static">
+                                      {formatEditableDecimal(displayBodyWeight)}
+                                    </span>
+                                  )}
+                                </div>
                               )}
 
                               {tracksReps && (
@@ -12428,32 +13126,11 @@ function WorkoutModal({
                     );
                   })}
 
-                  <div class="session-actions">
-                    <Button
-                      variant="quiet"
-                      onClick={() => openPicker("append")}
-                      aria-label="Añadir ejercicio al final"
-                    >
-                      <Icon name="plus" size={16} />
-                      Añadir ejercicio
-                    </Button>
-                  </div>
                 </div>
               ) : (
-                <div class="session-entry-list">
-                  <div class="empty-inline">
+                <div class="session-entry-list is-empty">
+                  <div class="empty-inline session-empty-hint">
                     Selecciona al menos un ejercicio para empezar.
-                  </div>
-
-                  <div class="session-actions">
-                    <Button
-                      variant="quiet"
-                      onClick={() => openPicker("append")}
-                      aria-label="Añadir ejercicio al final"
-                    >
-                      <Icon name="plus" size={16} />
-                      Añadir ejercicio
-                    </Button>
                   </div>
                 </div>
               )}
@@ -12616,7 +13293,7 @@ function WorkoutModal({
           }}
           onCount={setPickerCount}
           onChoose={chooseExercise}
-          onPreview={setPreview}
+          onPreview={(exercise) => setPreview({ exercise, source: "picker" })}
           onClose={() => {
             setPickerMode(null);
             setReplaceIndex(null);
@@ -12626,9 +13303,17 @@ function WorkoutModal({
 
       {preview && (
         <ExercisePreviewModal
-          exercise={preview}
+          exercise={preview.exercise}
           onClose={() => setPreview(null)}
           onTop
+          onAddExercise={
+            preview.source === "picker"
+              ? () => {
+                  setPreview(null);
+                  chooseExercise(preview.exercise.id);
+                }
+              : undefined
+          }
         />
       )}
     </>
@@ -13945,10 +14630,19 @@ function App() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [aiChats, setAiChats] = useState(loadAssistantChats);
   const [aiEnabled, setAiEnabled] = useState(() =>
-    Boolean(loadJson("profit-ai-enabled", true)),
+    Boolean(loadJson("profit-ai-enabled", false)),
   );
   const [geminiApiKey, setGeminiApiKey] = useState(() =>
     String(loadJson("profit-gemini-api-key", "") || ""),
+  );
+  const [aiProvider, setAiProvider] = useState(() =>
+    loadJson("profit-ai-provider", "gemini") === "freellm" ? "freellm" : "gemini",
+  );
+  const [freeLlmUrl, setFreeLlmUrl] = useState(() =>
+    String(loadJson("profit-freellm-url", "") || ""),
+  );
+  const [freeLlmKey, setFreeLlmKey] = useState(() =>
+    String(loadJson("profit-freellm-api-key", "") || ""),
   );
   const [useGeminiNano, setUseGeminiNano] = useState(() =>
     Boolean(loadJson("profit-ai-use-nano", Capacitor.getPlatform() === "android")),
@@ -14336,8 +15030,20 @@ function App() {
     localStorage.setItem("profit-gemini-api-key", JSON.stringify(geminiApiKey));
   }, [geminiApiKey]);
   useEffect(() => {
+    localStorage.setItem("profit-ai-provider", JSON.stringify(aiProvider));
+  }, [aiProvider]);
+  useEffect(() => {
+    localStorage.setItem("profit-freellm-url", JSON.stringify(freeLlmUrl));
+  }, [freeLlmUrl]);
+  useEffect(() => {
+    localStorage.setItem("profit-freellm-api-key", JSON.stringify(freeLlmKey));
+  }, [freeLlmKey]);
+  useEffect(() => {
     localStorage.setItem("profit-ai-use-nano", JSON.stringify(useGeminiNano));
   }, [useGeminiNano]);
+  useEffect(() => {
+    if (aiProvider === "freellm" && useGeminiNano) setUseGeminiNano(false);
+  }, [aiProvider, useGeminiNano]);
   const updateAiEnabled = (enabled) => {
     setAiEnabled(enabled);
     if (!enabled) setAssistantOpen(false);
@@ -16302,6 +17008,39 @@ function App() {
     if (!allowedKinds.includes(envelope.kind))
       throw new Error("Este archivo no contiene un tipo de datos compatible con ProFit.");
     const expectedKind = envelope.kind === "routineGroup" ? "routine" : envelope.kind;
+    if (envelope.kind === "routine" || envelope.kind === "routineGroup") {
+      const data = envelope.data || {};
+      const routines =
+        envelope.kind === "routine"
+          ? [data.routine || data]
+          : Array.isArray(data.routines)
+            ? data.routines
+            : [];
+      const routineCount = routines.length;
+      const exerciseCount = routines.reduce(
+        (total, routine) =>
+          total + (Array.isArray(routine?.exercises) ? routine.exercises.length : 0),
+        0,
+      );
+      const routineLabel = routineCount === 1 ? "rutina" : "rutinas";
+      const exerciseLabel = exerciseCount === 1 ? "ejercicio" : "ejercicios";
+      const groupName = String(data.group?.name || data.group || "").trim();
+      const groupSuffix =
+        envelope.kind === "routineGroup" && groupName ? ` en el grupo «${groupName}»` : "";
+      setConfirmation({
+        title: "Importar rutina",
+        message:
+          `Se ${routineCount === 1 ? "añadirá" : "añadirán"} ${routineCount} ${routineLabel}${groupSuffix} con ` +
+          `${exerciseCount} ${exerciseLabel} en total. ¿Quieres continuar?`,
+        confirmLabel: "Añadir",
+        icon: "dumbbell",
+        buttonVariant: "primary",
+        onConfirm: () => {
+          void handleImportFile(file, expectedKind);
+        },
+      });
+      return false;
+    }
     const imported = await handleImportFile(file, expectedKind);
     if (imported && envelope.kind === "backup") {
       localStorage.setItem("profit-onboarding-complete", JSON.stringify(true));
@@ -16653,6 +17392,7 @@ function App() {
         onDeleteRoutine={deleteRoutine}
         onDeleteRoutineGroup={deleteRoutineGroup}
         onStartRoutine={startRoutine}
+        onStartFreeWorkout={() => startRoutine(null)}
         onImportFile={handleImportFile}
         requestedSection={trainingSectionRequest}
       />
@@ -16704,6 +17444,12 @@ function App() {
         onAiEnabled={updateAiEnabled}
         geminiApiKey={geminiApiKey}
         onGeminiApiKey={setGeminiApiKey}
+        aiProvider={aiProvider}
+        onAiProvider={setAiProvider}
+        freeLlmUrl={freeLlmUrl}
+        onFreeLlmUrl={setFreeLlmUrl}
+        freeLlmKey={freeLlmKey}
+        onFreeLlmKey={setFreeLlmKey}
         useGeminiNano={useGeminiNano}
         onUseGeminiNano={setUseGeminiNano}
         geminiNanoCompatible={geminiNanoCompatible}
@@ -16836,8 +17582,11 @@ function App() {
           todayKcal={todayKcal}
           kcalGoal={effectiveKcalGoal}
           language={resolvedLanguage}
-          useGeminiNano={useGeminiNano && geminiNanoCompatible}
+          useGeminiNano={aiProvider === "gemini" && useGeminiNano && geminiNanoCompatible}
           geminiApiKey={geminiApiKey}
+          aiProvider={aiProvider}
+          freeLlmUrl={freeLlmUrl}
+          freeLlmKey={freeLlmKey}
           onClose={() => setAssistantOpen(false)}
           onSaveRoutines={saveRoutines}
           onCreateExercise={(draft) => {
@@ -16967,6 +17716,15 @@ function App() {
           onCancel={cancelWorkout}
           onFinish={finishWorkout}
           unit={unit}
+          bodyWeightKg={
+            Number(
+              [...measures]
+                .sort((a, b) =>
+                  String(b.date || "").localeCompare(String(a.date || "")),
+                )
+                .find((measure) => Number(measure.weight) > 0)?.weight,
+            ) || 0
+          }
           nativeNotificationAvailable={nativeNotificationAvailable}
         />
       )}
